@@ -1,8 +1,8 @@
 # A Mellin-Transform Theory of Stepsize Hedging for Monotone Operators, Extragradient, and Fixed-Point Iterations
 
-[![Paper PDF](https://img.shields.io/badge/Paper-PDF%20(20%20pages)-123466?style=flat-square)](paper/main.pdf)
-[![Lean 4](https://img.shields.io/badge/Lean%204-v4.37.1%20%7C%2013%20Theorems%20%7C%200%20sorry-14643c?style=flat-square)](lean/MellinHedging.lean)
-[![Verification](https://img.shields.io/badge/Verification-140%2B%20Checks%20Passing-2563eb?style=flat-square)](src/verify_all.py)
+[![Paper PDF](https://img.shields.io/badge/Paper-PDF%20(25%20pages)-123466?style=flat-square)](paper/main.pdf)
+[![Lean 4](https://img.shields.io/badge/Lean%204-v4.37.1%20%7C%2022%20Theorems%20%7C%200%20sorry-14643c?style=flat-square)](lean/MellinHedging.lean)
+[![Verification](https://img.shields.io/badge/Verification-175%2B%20Checks%20Passing-2563eb?style=flat-square)](src/verify_all.py)
 [![License: MIT](https://img.shields.io/badge/License-MIT-gray?style=flat-square)](LICENSE)
 
 > **Paper:** [paper/main.pdf](paper/main.pdf) ([LaTeX source](paper/main.tex) | [BibTeX](paper/references.bib) | [Markdown monograph](paper/report.md))  
@@ -26,28 +26,29 @@ Stepsize hedging—accelerating memoryless first-order iterations purely through
    For Extragradient $z_{t+1/2} = z_t - \alpha_t F(z_t),\; z_{t+1} = z_t - r\alpha_t F(z_{t+1/2})$ with $r \in (0, 2)$ over the full normal monotone $L$-Lipschitz half-disk $\mathcal{H}_L = \{s \in \mathbb{C} : \operatorname{Re}(s) \ge 0,\; |s| \le L\}$, the minimax optimal rate is $\Theta(T^{-p^*(r)})$ with
    $$p^*(r) = 2 - \frac{4}{\pi}\arcsin\!\left(\frac{\sqrt{r}}{2}\right).$$
    - **Classical Equal-Stepsize EG ($r = 1$):** Breaks the 50-year $O(1/T)$ barrier to exact **$\Theta(T^{-4/3})$** (and **$\Theta(\kappa^{3/2}\log(1/\epsilon))$** on conditioned bilinear games—a **$19.65\times$ speedup** at $\kappa = 2000$ over constant EG's $\Theta(\kappa^2)$) with zero anchoring and zero momentum.
-   - **Zero-Log Matching Bounds:** Analytic dual-measure lower bound $M \ge 0.43415\, T^{-4/3}$ (vs. global LP optimum $1.42060\, T^{-4/3}$) and a 3-line closed-form discrete quantile schedule achieving $T^{4/3} V_{\mathcal{H}_1}(T) \le 2.19$ uniformly from $T = 32$ through $T = 32{,}768$.
+   - **Tightened Zero-Log Matching Bounds (Proposition 3):** A three-part analytic dual measure with lower-endpoint atom $\alpha_{\max} = \frac{1}{1-q^*} = 4$ lifts the $r=1$ lower bound by $2.33\times$ from $0.43416$ to **$1.01034\,T^{-4/3}$** (narrowing the analytic-to-LP gap vs. $1.42060\,T^{-4/3}$ from $3.27\times$ down to **$1.41\times$**, and $1.40\times$ in the endpoint limit), paired with a 3-line closed-form discrete quantile schedule achieving $T^{4/3} V_{\mathcal{H}_1}(T) \le 2.19$ uniformly from $T = 32$ through $T = 32{,}768$.
    - **Sharp Phase Transition at $r = 2$ (Heun's RK2, Lean 4 verified):** $p^*(2) = 1$, where $|1 - 2\alpha(i\omega) + 2\alpha^2(i\omega)^2|^2 = 1 + 4\alpha^4\omega^4 \ge 1$.
 
 3. **Hurwitz Spectral Reflection — Strictly Positive Unanchored $O(1/T^2)$ Extragradient (Theorem 3, Lean 4 verified):**
-   Reflecting every left-half-plane root $r_k \mapsto -\bar{r}_k$ of any real polynomial $P(s)$ ($P(0) = 1$) yields a Hurwitz polynomial factoring into strictly positive memoryless Extragradient steps $(\alpha_t > 0, \beta_t > 0)$ satisfying $|\widetilde{P}(s)| \le |P(s)|$ pointwise on $\operatorname{Re}(s) \ge 0$. Applied to Yoon & Ryu's Anchored Extragradient (EAG), this produces a zero-memory, zero-anchoring $O(1/T^2)$ schedule ($T^2 V_{\mathcal{H}_1} \le 15.79$ for reflected EAG-C($0.5$)) that beats Anchored EAG-V by **$3{,}343\times$** on 200D strictly monotone QP saddle points.
+   Reflecting every left-half-plane root $r_k \mapsto -\bar{r}_k$ of any real polynomial $P(s)$ ($P(0) = 1$) yields a Hurwitz polynomial factoring into strictly positive memoryless Extragradient steps $(\alpha_t > 0, \beta_t > 0)$ satisfying $|\widetilde{P}(s)| \le |P(s)|$ pointwise on $\operatorname{Re}(s) \ge 0$. Applied to Yoon & Ryu's Anchored Extragradient (EAG), this produces a zero-memory, zero-anchoring $O(1/T^2)$ schedule ($T^2 V_{\mathcal{H}_1} \le 15.79$ for reflected EAG-C($0.50$), tightened to **$4.465$** at $T=512$ via tuned EAG-C($0.94$) and to **$1.596$** at $T=16$ via direct Arnoldi-minimax Hurwitz polynomials, vs. unconstrained positive LP $1.385$) that beats Anchored EAG-V by **$3{,}343\times$** on 200D strictly monotone QP saddle points.
 
 4. **Exact Impossibility for Krasnosel'skii–Mann / Cocoercive Iterations (Theorem 4, Lean 4 verified):**
    For $x_{t+1} = (1 - \alpha_t) x_t + \alpha_t T(x_t)$ on nonexpansive operators $T$ (encompassing ADMM, Douglas–Rachford splitting, and PDHG), **no real stepsize sequence** $(\alpha_0, \dots, \alpha_{T-1}) \in \mathbb{R}^T$—even allowing $\alpha_t > 1$ or $\alpha_t < 0$—can beat constant $\alpha_t \equiv \frac{1}{2}$, proving that symmetry of $\nabla f$ is strictly necessary for single-step hedging.
 
-5. **IEEE-754 Float64 Stability & The Nonlinear Frontier:**
-   - **Suffix Amplification Fix:** On dense 400D matrices, ascending step order amplifies $10^{-16}$ rounding errors to $6.93 \times 10^{45}$ despite unit prefix norms. Ordering steps via **Lebedev–Finogenov bit-reversal** bounds both prefixes and suffixes ($\max_t \|z_t\|/\|z_0\| = 1.000$) at full float64 precision.
-   - **Nonlinear Frontier:** Exact dual PEP SDPs ($T = 1\dots 6$) and 4D primal Burer–Monteiro search reveal a $2.5\times$ nonlinear mode-coupling gap on long steps in pairwise PEP, while on explicit globally monotone $1$-Lipschitz nonlinear games Mellin $r=1$ EG remains bounded and outperforms both Constant EG and Anchored EAG-V.
+5. **Practical Scheduling, Non-Smooth Stabilization, & The Nonlinear Frontier:**
+   - **Suffix Amplification Fix & Anytime Doubling-Trick Mellin EG (Algorithm 3):** Ordering steps via **Lebedev–Finogenov bit-reversal** eliminates $10^{45}$ float64 suffix blowup ($\max_t \|z_t\|/\|z_0\| = 1.000$). Running doubling quantile blocks ($B_0=32, \gamma=2$, bit-reversal inside each block) removes the known-horizon $T$ requirement with uniform $t^{4/3} V_{\mathcal{H}_1}(t) \le 3.232$ ($t \le 8192$), exact unit prefix norm $1.000$, 400D bilinear slope **$1.340$**, and $2.321\times 10^{-5}$ on 80D non-smooth projection-rotation ($R=0.10$, beating both Constant EG and EAG-V).
+   - **Non-Smooth Divergence Characterization & Stabilization:** On 80D projection-rotation ($R=0.10$), Hurwitz-Reflected EG exhibits a sharp stability cliff above $\alpha_{\max} \approx 20$. At the $\alpha_{\max} = 20$ Pareto sweet spot ($T=512$), **$\alpha_{\max}$-constrained positive LP** achieves $T^2 V_{\mathrm{LP}} = 16.02$ ($T^2 V_{\mathrm{Disc}} = 16.68$) and **$4.565 \times 10^{-6}$** on $R=0.10$ ($3.05\times$ better than Mellin $r=1$ and $5.28\times$ better than EAG-V), while a **budget-matched safeguarded hybrid fallback** ($2T+1 = 1025$ oracle calls) eliminates the $128.1$ blowup down to $3.995 \times 10^{-5}$ with only 3 fallbacks (and 0 fallbacks on 400D bilinear games).
+   - **Nonlinear Frontier & 4D Mode-Coupling Scaling:** Extending 4D primal Burer–Monteiro search to $T \in \{16,\dots,128\}$ proves that unclipped $h^{-3/2}$ tails suffer *growing* 4D mode-coupling blowup in pairwise monotone $1$-Lipschitz PEP (reaching **$5.42\times$ at $T=32$** and **$10.28\times$ at $T=96$**), while clipping at $h_{\max} \le 2.0$ suppresses mode coupling completely ($T\cdot \mathrm{NL}_4 = 0.501$ at $T=64$, beating Constant EG $0.742$) at the cost of reverting asymptotically to $O(1/T)$. Certified Dual PEP SDPs ($T \le 8$) show $\approx 3.4\text{--}4.1\%$ constant-factor gains over constant steps; general nonlinear $o(1/T)$ rates remain open.
 
 ---
 
 ### Scope & Verification Transparency
 
 > **Exact Mathematical & Verification Scope:**
-> - **Linear Normal Monotone Operators ($\mathcal{H}_L$):** Theorems 1, 2, and 3 are proved for the full class of normal linear monotone $L$-Lipschitz operators (bilinear matrix games, convex-concave QPs, linear saddle-point systems).
+> - **Linear Normal Monotone Operators ($\mathcal{H}_L$):** Theorems 1, 2, 3, and Proposition 3 are proved for the full class of normal linear monotone $L$-Lipschitz operators (bilinear matrix games, convex-concave QPs, linear saddle-point systems).
 > - **General Nonexpansive / Cocoercive Impossibility:** Theorem 4 holds for *all* nonexpansive (and $\frac{1}{L}$-cocoercive) operators, linear or nonlinear.
-> - **Lean 4 vs. Analytic/Numerical Verification:** [lean/MellinHedging.lean](lean/MellinHedging.lean) formally machine-checks all **five core algebraic and spectral inequalities (13 theorems)**—Right Half-Plane Dominance (`r=1` and all `r>=1`), Heun RK2 phase transition (`r=2`), single-step floor (`>= 3/4`), Krasnosel'skii–Mann impossibility over arbitrary real schedules, and Hurwitz Spectral Reflection over arbitrary root lists. The Mellin contour integral, zero-log lower bound, continuous potential stability, and finite-horizon LP/PEP/benchmark results are proved analytically in [paper/main.pdf](paper/main.pdf) and numerically verified by [src/verify_all.py](src/verify_all.py).
-> - **Nonlinear Monotone Operators:** General nonlinear worst-case rates remain an open problem (Section 8 of the paper): pairwise PEP shows a $2.5\times$ 4D mode-coupling gap on linear-tuned long steps, while explicit globally monotone nonlinear games still exhibit strong acceleration under Mellin $r=1$ EG.
+> - **Lean 4 vs. Analytic/Numerical Verification:** [lean/MellinHedging.lean](lean/MellinHedging.lean) formally machine-checks **22 algebraic and spectral theorems across 8 lemma families** (zero `sorryAx`, 21 with `[propext, Classical.choice, Quot.sound]` + 1 zero-axiom integer parameter certificate `quantile_r1_params_valid`)—Right Half-Plane Dominance (`r=1` and `r>=1`), Heun RK2 phase transition (`r=2`), single-step floor (`>= 3/4`), KM impossibility over arbitrary real schedules, Hurwitz Spectral Reflection over arbitrary root lists, Sign Lemma preconditions for $Q_r(x)$, division-free discrete quantile stability equivalences, Hurwitz quadratic factorization, root-damping $\alpha_{\max}$ cap, and the 3-part dual weight lower bound. Transcendental/analytic proofs (Mellin contour integral, $L_\alpha(y) \ge 0$, $F(u) \le 0$) and finite-horizon LP/PEP/benchmark validations are proved in [paper/main.pdf](paper/main.pdf) and audited by [src/verify_all.py](src/verify_all.py).
+> - **Nonlinear Monotone Operators:** General nonlinear $o(1/T)$ worst-case rates remain open (Section 8 of the paper): we make no claim of $o(1/T)$ general nonlinear rates, explicitly documenting both the growing 4D pairwise-PEP mode-coupling blowup on unclipped long steps ($10.28\times$ at $T=96$) and the strong empirical acceleration of fixed-$T$ and anytime Mellin $r=1$ EG on explicit globally monotone nonlinear games.
 
 ---
 
@@ -80,6 +81,12 @@ Stepsize hedging—accelerating memoryless first-order iterations purely through
 
 #### 4. The Nonlinear Frontier: 4D Mode-Coupling PEP & Global Nonlinear Games
 ![Nonlinear Frontier](paper/figures/fig4_nonlinear_frontier.png)
+
+#### 5. Non-Smooth Step-Capping Cliff (Gap 1) & Theoretical Tightening (Gap 3)
+![Non-Smooth Trade-Off and Tightening](paper/figures/fig5_nonsmooth_and_tightening.png)
+
+#### 6. 4D Mode-Coupling Scaling & Clipping (Gap 2) + Anytime Mellin EG (Gap 4)
+![4D Mode-Coupling Scaling and Anytime Mellin](paper/figures/fig6_nonlinear_scaling_and_anytime.png)
 
 | Explicit Global Nonlinear Game ($T = 512$) | Constant EG ($h=1/\sqrt{2}$) | Mellin $r=1$ EG ($T^{-4/3}$) | Hurwitz-Ref EG ($T^{-2}$) | Anchored EAG-V ($T^{-2}$) |
 | :--- | :---: | :---: | :---: | :---: |
@@ -128,6 +135,10 @@ python src/mellin_theory.py
 python src/unanchored_eg_t2.py
 python src/nonlinear_pep_analysis.py
 python src/benchmarks.py
+python src/gap1_nonsmooth_stability.py
+python src/gap2_nonlinear_frontier.py
+python src/gap3_tight_bounds.py
+python src/gap4_anytime_mellin.py
 python src/make_figures.py
 
 # Rebuild paper/main.pdf (works with either tectonic or standard pdflatex + bibtex)
@@ -142,21 +153,25 @@ cd paper && tectonic main.tex
 ```text
 mellin-stepsize-hedging/
 ├── paper/
-│   ├── main.pdf                      # Compiled 20-page publication-grade PDF
+│   ├── main.pdf                      # Compiled 25-page publication-grade PDF
 │   ├── main.tex                      # Self-contained LaTeX source (Tectonic & pdflatex compatible)
 │   ├── references.bib                # Verified BibTeX bibliography
 │   ├── report.md                     # Self-contained Markdown monograph
-│   └── figures/                      # 300-DPI figures embedded in main.pdf
+│   └── figures/                      # 6 300-DPI figures embedded in main.pdf
 ├── lean/
 │   ├── lean-toolchain                # leanprover/lean4:v4.37.1
-│   └── MellinHedging.lean            # 13 machine-checked theorems (zero sorry, standard axioms)
+│   └── MellinHedging.lean            # 22 machine-checked theorems (zero sorry, standard axioms)
 ├── src/
 │   ├── mellin_theory.py              # Mellin integrals, global LPs, zero-log LBs, discrete schedules, RK3/RK4
 │   ├── unanchored_eg_t2.py           # Sparse eigenvalue EAG roots, Hurwitz Reflection, bit-reversal ordering
 │   ├── nonlinear_pep_analysis.py     # Dual PEP SDPs, 4D mode-coupling adversary, explicit global nonlinear games
 │   ├── benchmarks.py                 # 400D bilinear games, 200D QPs, float64 stability, smooth nonlinear minimax
-│   ├── make_figures.py               # Generates all 4 publication figures from results/*.json
-│   └── verify_all.py                 # Single-command end-to-end verification (140+ assertions + Lean audit)
+│   ├── gap1_nonsmooth_stability.py   # Non-smooth alpha_max Pareto trade-off, constrained LP, safeguarded fallback
+│   ├── gap2_nonlinear_frontier.py    # 4D mode-coupling scaling (T=16..128), T=64 h_cap sweep, Dual PEP search
+│   ├── gap3_tight_bounds.py          # 3-part analytic dual LB, Arnoldi-minimax Hurwitz LP, tuned EAG-C(alpha)
+│   ├── gap4_anytime_mellin.py        # Anytime doubling-trick Mellin r=1 EG spectral & empirical benchmarks
+│   ├── make_figures.py               # Generates all 6 publication figures from results/*.json
+│   └── verify_all.py                 # Single-command end-to-end verification (175+ assertions + Lean audit)
 ├── results/                          # Precomputed JSON outputs and 300-DPI figures
 ├── requirements.txt
 └── LICENSE

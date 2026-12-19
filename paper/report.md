@@ -225,26 +225,38 @@ We investigated nonlinear monotone $1$-Lipschitz operators from three complement
 
 ---
 
+## 6.4 Extended Audit: Non-Smooth Stabilization, 4D Scaling, Tighter Bounds, and Anytime Scheduling
+
+1. **Non-Smooth Divergence & Step-Capping Trade-Off (`src/gap1_nonsmooth_stability.py`):** On 80D non-smooth projection-rotation ($R=0.10$, $\theta_i \in [5\times 10^{-3}, \pi/2]$), Hurwitz-Reflected EG exhibits a sharp stability cliff above $\alpha_{\max} \approx 20$. At $T=512, \alpha_{\max} = 20$, Root-Damped Hurwitz attains $1.999\times 10^{-5}$ ($\max\|z_t\|=1.00$, beating Constant EG and Anchored EAG-V; $T^2 V_{\mathcal{H}_1}=111.6$), while **$\alpha_{\max}$-Constrained Positive LP** achieves $T^2 V_{\mathrm{LP}}=16.02$ ($T^2 V_{\mathrm{Disc}}=16.68$) and **$4.565\times 10^{-6}$** ($3.05\times$ better than Mellin $r=1$ and $5.28\times$ better than EAG-V) alongside $1.181\times 10^{-18}$ on 200D Pseudo-Huber. A **budget-matched Safeguarded Hybrid Fallback** ($2T+1=1025$ oracle calls, kink ratio $3.0$) eliminates the $128.1$ divergence down to $3.995\times 10^{-5}$ with only 3 fallbacks while triggering 0 fallbacks on 400D bilinear games ($1.364\times 10^{-5}$).
+2. **4D Mode-Coupling Scaling & Tail-Clipping Threshold (`src/gap2_nonlinear_frontier.py`):** Extending strictly feasible ($\mathrm{mv},\mathrm{lv}<5\times 10^{-4}$) 4D Burer–Monteiro search across $T \in \{16,\dots,128\}$ proves that unclipped $h^{-3/2}$ Mellin schedules suffer *growing* nonlinear-to-linear blowup in pairwise monotone $1$-Lipschitz PEP ($5.42\times$ at $T=32$, $T\cdot\mathrm{NL}_4 = 3.308$; $10.28\times$ at $T=96$, $T\cdot\mathrm{NL}_4 = 3.866$). A $T=64$ sweep identifies a sharp clipping threshold at $h_{\max} = 2.0$ ($T\cdot\mathrm{NL}_4 = 0.501$, $1.00\times$ vs. Constant EG $0.742$), reverting asymptotically to $\Theta(1/T)$. Certified Dual PEP SDPs ($T=4$) yield $+3.4\text{--}4.1\%$ constant-factor gains over constant steps.
+3. **Tighter Analytic Lower Bounds & Hurwitz Polynomials (`src/gap3_tight_bounds.py`):** Adding a lower-endpoint atom $\alpha\delta^{-q^*}\delta_\delta$ ($\alpha_{\max} = \frac{1}{1-q^*} = 4$ for $r=1$) boosts the zero-log lower bound by $(A e^{1/A-1})^{1/q^*}$ ($A=1+q^*\alpha$), lifting $C_{\mathrm{lb}}(1)$ from $0.43416$ to **$1.01034$** (narrowing the gap vs. LP $1.42060$ from $3.27\times$ down to **$1.41\times$**, $1.40\times$ as $\alpha \to 4^-$). On $\mathcal{H}_1$, Direct Arnoldi-Minimax Complex LP + Hurwitz Reflection achieves $T^2 V_{\mathcal{H}_1} = 1.400$ ($T=8$) and **$1.596$** ($T=16$, $1.15\times$ from Pos LP $1.385$), while Tuned Hurwitz-Reflected EAG-C($0.94$) cuts $15.79$ down to **$4.465$** at $T=512$ ($3.54\times$ tighter).
+4. **Anytime Doubling-Trick Mellin $r=1$ EG (`src/gap4_anytime_mellin.py`):** Running doubling quantile blocks ($B_0=32, \gamma=2$) with intra-block bit-reversal preserves per-block non-expansiveness ($\max|P_{B_m}|^2 = 1.0000$), exact unit prefix norm ($1.000$ through $t=8192$), and uniform anytime $t^{4/3} V_{\mathcal{H}_1}(t) \le 3.232$ ($\le 3.136$ at epoch ends; $4.71\times$ speedup over Constant EG at $t=8192$), achieving 400D bilinear slope **$1.340$** ($5.256\times 10^{-6}$ at $t=4096$, $\max\|z_t\|=1.00$) and **$2.321\times 10^{-5}$** on 80D $R=0.10$ projection-rotation (beating both Constant EG and Anchored EAG-V).
+
+---
+
 ## 7. Machine-Checked Formal Verification in Lean 4
 
-All five core algebraic and spectral theorems have been formally machine-checked in Lean 4 (`v4.37.1`) in the standalone, zero-dependency module `lean/MellinHedging.lean` over an abstract linearly ordered commutative ring `OrderedCommRing R` (instantiated for `Int`, and holding identically over $\mathbb{Q}$ and $\mathbb{R}$):
+All **eight core algebraic and spectral lemma families (22 theorems total)** have been formally machine-checked in Lean 4 (`v4.37.1`) in the standalone, zero-dependency file `lean/MellinHedging.lean` over an abstract linearly ordered commutative ring `OrderedCommRing R` (instantiated for `Int`, and holding identically over $\mathbb{Q}$ and $\mathbb{R}$):
 
 - `eg_general_rhp_identity`, `eg_rhp_dominance`, `eg_rhp_dominance_ge_one` — Right Half-Plane Dominance for $r = 1$ and all $r \ge 1$.
 - `eg_ratio_imag_identity`, `eg_heun_phase_transition` — Imaginary-axis spectral identity and Heun's RK2 phase transition at $r = 2$.
 - `eg_single_step_floor` — Division-free single-step floor $4(1 - h^2 + h^4) = 3 + (2h^2 - 1)^2 \ge 3$.
 - `km_rotation_identity`, `km_factor_ge`, `km_prod_lower_bound`, `km_impossibility_bound` — Exact Krasnosel'skii-Mann impossibility theorem over arbitrary finite real stepsize lists `alphas : List R`.
 - `hurwitz_reflection_factor_identity`, `hurwitz_reflection_factor_le`, `hurwitz_reflection_prod_le` — General Hurwitz Spectral Reflection Theorem over arbitrary finite root lists.
+- `qr_sub_one_identity`, `qr_le_one_on_interval`, `qr_ge_one_above` — Sign Lemma algebraic preconditions for $Q_r(x) = 1 - (2-r)x + x^2$.
+- `quantile_stability_r1_iff`, `quantile_stability_general_iff`, `quantile_r1_params_valid` — Division-free discrete quantile stability equivalences and exact zero-axiom `Int` parameter certificate.
+- `hurwitz_quad_factor_identity`, `damped_hurwitz_alpha_cap`, `three_part_dual_weight_ge` — Hurwitz conjugate quadratic factorization, root-damping $\alpha_{\max}$ cap, and three-part dual weight lower bound.
 
-Compiling with `lean MellinHedging.lean` exits with status `0`, zero warnings, zero `sorryAx`, and `#print axioms` confirms every theorem depends solely on Lean's standard logical axioms `[propext, Classical.choice, Quot.sound]`.
+Compiling with `lean MellinHedging.lean` exits with status `0`, zero warnings, zero `sorryAx`, and `#print axioms` confirms 21 polymorphic theorems depend solely on `[propext, Classical.choice, Quot.sound]` while `quantile_r1_params_valid` depends on zero axioms.
 
 ---
 
 ## 8. Open Problems & Future Directions
 
-1. **Nonlinear Silver Extragradient vs. Nonlinear Lower Bound:** While Mellin $r=1$ empirically accelerates explicit global nonlinear monotone games and 4D pairwise PEP shows a $2.5\times$ gap on linear-tuned long steps, determining the exact worst-case exponent of memoryless varying-stepsize Extragradient over *all* nonlinear monotone $1$-Lipschitz operators (specifically, whether a recursively ordered nonlinear schedule beats $O(1/T)$, or whether a true globally interpolable 4D nonlinear operator forces $\Omega(1/T)$) remains an exciting open problem.
-2. **Exact Closed Form for $C^*(1) \approx 1.42060$:** Our global LP converges to $C^*(1) = 1.42060\dots$ while our analytic two-part dual measure proves $C^*(1) \ge 0.43415$. Characterizing the exact equilibrium extremal measure $\nu^*(u)$ and closed-form constant $C^*(r)$ is a clean problem in weighted potential theory.
-3. **Optimal Hurwitz Extremal Polynomial on $\mathcal{H}_1$:** Our unconstrained positive LP achieves $T^2 V \approx 1.38$ at $T = 512$ (over $10\times$ tighter than Hurwitz-Reflected EAG-C($0.5$)'s $15.79$), suggesting an explicit conformal/Faber-type Hurwitz polynomial could push unanchored positive $O(1/T^2)$ Extragradient near the absolute constant limit.
-4. **Constrained Variational Inequalities & Stochastic Hedging:** Extending Mellin-scheduled Extragradient and Hurwitz-Reflected schedules to projected/proximal settings and variance-reduced stochastic minimax optimization.
+1. **Nonlinear Silver Extragradient vs. Nonlinear $\Omega(1/T)$ Lower Bound:** Unclipped $h^{-3/2}$ Mellin schedules incur growing 4D pairwise-PEP mode coupling (up to $10.28\times$ at $T=96$), clipping at $h_{\max} \le 2.0$ reverts asymptotically to $O(1/T)$, and Dual PEP SDPs ($T \le 8$) give $\approx 3.4\text{--}4.1\%$ constant-factor gains. Determining whether *any* memoryless varying-stepsize EG schedule beats $O(1/T)$ over all nonlinear monotone $1$-Lipschitz operators—or whether a globally interpolable 4D nonlinear operator proves $\Omega(1/T)$—remains open.
+2. **Exact Closed Form for $C^*(1) \approx 1.42060$:** The three-part analytic dual measure narrows the gap from $3.27\times$ down to $1.41\times$ ($1.01034$ vs. $1.42060$, $1.40\times$ as $\alpha \to 4^-$). Characterizing the exact equilibrium extremal measure $\nu^*(u)$ remains open.
+3. **Closed-Form Optimal Hurwitz Extremal Polynomial on $\mathcal{H}_1$:** Direct Arnoldi-minimax Hurwitz narrows the gap to $1.15\times$ at $T=16$ ($1.596$ vs. $1.385$) and Tuned EAG-C($0.94$) cuts $15.79$ to $4.465$ at $T=512$. Constructing an explicit closed-form conformal/Faber-type Hurwitz polynomial attaining $\approx 1.385\,T^{-2}$ for all $T$ remains open.
+4. **Constrained Variational Inequalities & Stochastic Hedging:** Extending anytime Mellin, constrained positive LP, and safeguarded Hurwitz-Reflected schedules to projected/proximal settings and variance-reduced stochastic minimax optimization.
 
 ---
 

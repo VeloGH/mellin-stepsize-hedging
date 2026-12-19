@@ -122,9 +122,9 @@ def make_fig1(mellin_data, t2_data):
     ax2.loglog(Ts_ref, V_ref, "D-", color="#DC2626", lw=2.2, ms=4.8, label=r"Hurwitz-Reflected EAG ($\alpha_t,\beta_t>0$): $O(T^{-2})$")
     ax2.loglog(Ts_plp, V_plp, ":", color="#991B1B", lw=1.8, label=r"Positive Unconstrained LP: $\approx 1.38\,T^{-2}$")
 
-    # Analytic zero-log lower bound curve 0.434 * T^{-4/3}
-    ax2.loglog(Ts_lp, 0.43415 * (Ts_lp ** (-4.0 / 3.0)), "-.", color="#111827", lw=1.3,
-               label=r"Zero-Log Lower Bound ($r=1$): $0.434\,T^{-4/3}$")
+    # Tightened 3-part analytic zero-log lower bound curve 1.010 * T^{-4/3}
+    ax2.loglog(Ts_lp, 1.01034 * (Ts_lp ** (-4.0 / 3.0)), "-.", color="#111827", lw=1.3,
+               label=r"3-Part Zero-Log Lower Bound ($r=1$): $1.010\,T^{-4/3}$")
 
     ax2.set_xlabel(r"Iterations $T$")
     ax2.set_ylabel(r"Worst-Case $\sup_{s\in\mathcal{H}_1} |s P_T(s)|^2$")
@@ -317,14 +317,185 @@ def make_fig4(nl_data, bench_data):
     save_fig(fig, "fig4_nonlinear_frontier.png")
 
 
+# ---------------------------------------------------------------------------
+# Figure 5: Non-Smooth alpha_max Trade-Off (Gap 1) & Tighter Bounds (Gap 3)
+# ---------------------------------------------------------------------------
+def make_fig5(gap1_data, gap3_data, t2_data):
+    fig, axes = plt.subplots(1, 3, figsize=(16.0, 4.8))
+
+    # Panel (a): Gap 1 alpha_max Pareto trade-off at T = 512
+    ax1 = axes[0]
+    d512 = gap1_data["damped_hurwitz_pareto"]["512"]
+    lp512 = gap1_data["constrained_positive_lp"]["512"]
+
+    caps_d = np.array([r["actual_alpha_max"] for r in d512])
+    t2v_d = np.array([r["T2_V_H1"] for r in d512])
+    pr10_d = np.array([r["pr10_grad_sq"] for r in d512])
+
+    caps_lp = np.array([r["actual_alpha_max"] for r in lp512 if r["alpha_cap"] is not None])
+    t2v_lp = np.array([r["T2_V_lp_H1"] for r in lp512 if r["alpha_cap"] is not None])
+    pr10_lp = np.array([r["pr10_grad_sq"] for r in lp512 if r["alpha_cap"] is not None])
+
+    ax1_r = ax1.twinx()
+    ax1_r.spines["top"].set_visible(False)
+
+    l1, = ax1.loglog(caps_d, t2v_d, "o-", color="#1D4ED8", lw=2.0, ms=4.5, label=r"Damped Hurwitz $T^2 V_{\mathcal{H}_1}$")
+    l2, = ax1.loglog(caps_lp, t2v_lp, "s--", color="#0D9488", lw=2.0, ms=4.5, label=r"Constr. Pos. LP $T^2 V_{\mathcal{H}_1}$")
+    l3, = ax1_r.loglog(caps_d, pr10_d, "D-", color="#DC2626", lw=2.0, ms=4.5, label=r"Damped: 80D PR($0.10$) $\|F\|^2$")
+    l4, = ax1_r.loglog(caps_lp, pr10_lp, "^:", color="#D97706", lw=2.0, ms=5.0, label=r"Constr. LP: 80D PR($0.10$) $\|F\|^2$")
+    ax1_r.axhline(1.393e-5, color="#7C3AED", ls="-.", lw=1.3, alpha=0.85)
+    ax1.axvline(20.0, color="#DC2626", ls=":", lw=1.6, alpha=0.8)
+    ax1.axvspan(20.0, 6000.0, color="#FEE2E2", alpha=0.35)
+    ax1.annotate(r"Cliff $\alpha_{\max}\approx 20$", xy=(20.0, 260.0), xytext=(55.0, 950.0),
+                 fontsize=8.3, fontweight="bold", color="#991B1B",
+                 arrowprops=dict(arrowstyle="->", color="#991B1B", lw=1.0))
+
+    ax1.set_ylim(0.15, 6000.0)
+    ax1_r.set_ylim(1e-7, 1e5)
+    ax1.set_xlabel(r"Step Cap $\alpha_{\max}$ (at $T = 512$)")
+    ax1.set_ylabel(r"Linear Minimax Constant $T^2 V_{\mathcal{H}_1}$", color="#1D4ED8")
+    ax1_r.set_ylabel(r"80D Non-Smooth PR($0.10$) $\|F(z_T)\|^2$", color="#DC2626")
+    ax1.set_title(r"(a) Non-Smooth Cliff vs. Linear Rate ($T=512$)")
+    lines = [l1, l2, l3, l4]
+    ax1_r.legend(lines, [l.get_label() for l in lines], loc="lower right", fontsize=7.4, frameon=True, framealpha=0.96)
+
+    # Panel (b): Gap 3a Three-Part vs Two-Part Analytic Zero-Log Lower Bound across r
+    ax2 = axes[1]
+    tp = gap3_data["analytic_lower_bound_tightening"]["three_part_by_r"]
+    rs = np.array([r["r"] for r in tp])
+    c2 = np.array([r["C_lb_2part"] for r in tp])
+    c3 = np.array([r["C_lb_3part"] for r in tp])
+
+    ax2.semilogy(rs, c2, "o--", color="#6B7280", lw=2.0, ms=5.0, label=r"2-Part Dual Measure $C_{\mathrm{lb}}^{(2)}(r)$")
+    ax2.semilogy(rs, c3, "s-", color="#7C3AED", lw=2.4, ms=5.5, label=r"3-Part Dual Measure $C_{\mathrm{lb}}^{(3)}(r)$ (New)")
+    ax2.scatter([1.0], [1.42060], color="#DC2626", marker="*", s=150, zorder=6, label=r"LP Optimum $C^*(1) = 1.421$")
+    ax2.annotate(r"$r=1$: $0.434 \to 1.010$" "\n" r"($3.27\times \to 1.41\times$ gap)",
+                 xy=(1.0, 1.010), xytext=(0.33, 2.35),
+                 fontsize=8.3, fontweight="bold", color="#5B21B6",
+                 arrowprops=dict(arrowstyle="->", color="#7C3AED", lw=1.1))
+    ax2.set_xlabel(r"Update-to-Extrapolation Ratio $r = \beta_t / \alpha_t$")
+    ax2.set_ylabel(r"Analytic Lower Bound Constant $C_{\mathrm{lb}}(r)$")
+    ax2.set_title(r"(b) Three-Part Analytic Dual Tightening")
+    ax2.legend(loc="lower right", fontsize=8.0, frameon=True, framealpha=0.94)
+
+    # Panel (c): Gap 3b Narrowing the Hurwitz Extremal Gap on H_1
+    ax3 = axes[2]
+    dm = gap3_data["tight_hurwitz_polynomials"]["direct_minimax_hurwitz"]
+    tuned = gap3_data["tight_hurwitz_polynomials"]["tuned_hurwitz_eag_c"]
+    pos_lp = t2_data["unconstrained_lp"]
+
+    ax3.semilogx([r["T"] for r in tuned["alpha_0.50"]], [r["T2_V_H1"] for r in tuned["alpha_0.50"]],
+                 "o-", color="#9CA3AF", lw=2.0, ms=4.5, label=r"Refl. EAG-C($0.50$): $15.79$")
+    ax3.semilogx([r["T"] for r in tuned["alpha_0.75"]], [r["T2_V_H1"] for r in tuned["alpha_0.75"]],
+                 "^-", color="#D97706", lw=1.9, ms=4.5, label=r"Refl. EAG-C($0.75$): $7.02$")
+    ax3.semilogx([r["T"] for r in tuned["alpha_0.94"]], [r["T2_V_H1"] for r in tuned["alpha_0.94"]],
+                 "D-", color="#DC2626", lw=2.3, ms=5.0, label=r"Tuned EAG-C($0.94$): $4.47$ ($3.5\times$)")
+    ax3.semilogx([r["T"] for r in dm], [r["T2_V_ref"] for r in dm],
+                 "s-", color="#7C3AED", lw=2.4, ms=5.5, label=r"Arnoldi-Minimax Hurwitz ($1.60$ @ $T{=}16$)")
+    ax3.semilogx([r["T"] for r in pos_lp if r["T"] >= 4], [r["T2_val"] for r in pos_lp if r["T"] >= 4],
+                 ":", color="#111827", lw=2.0, label=r"Unconstrained Pos. LP ($1.385$)")
+    ax3.set_xlabel(r"Iterations $T$")
+    ax3.set_ylabel(r"Normalized Constant $T^2 V_{\mathcal{H}_1}(T)$")
+    ax3.set_title(r"(c) Narrowing Hurwitz $O(T^{-2})$ Constant on $\mathcal{H}_1$")
+    ax3.set_ylim(0.0, 17.5)
+    ax3.legend(loc="upper left", fontsize=7.6, frameon=True, framealpha=0.92)
+
+    fig.tight_layout()
+    save_fig(fig, "fig5_nonsmooth_and_tightening.png")
+
+
+# ---------------------------------------------------------------------------
+# Figure 6: 4D Mode-Coupling Scaling & Clipping (Gap 2) + Anytime Mellin (Gap 4)
+# ---------------------------------------------------------------------------
+def make_fig6(gap2_data, gap4_data):
+    fig, axes = plt.subplots(1, 3, figsize=(16.0, 4.8))
+
+    # Panel (a): Gap 2 Horizon scaling of T * NL4 across T = 16..128
+    ax1 = axes[0]
+    ser = gap2_data["horizon_scaling"]["series"]
+    for key, lbl, col, mk, ls in [
+        ("mellin_unclipped", r"Mellin $r=1$ Unclipped (up to $10.3\times$)", "#DC2626", "D", "-"),
+        ("const_0707", r"Constant EG ($h=1/\sqrt{2}$)", "#6B7280", "o", "--"),
+        ("mellin_cap_2.5", r"Mellin Clipped ($h_{\max}=2.5$)", "#D97706", "^", "-."),
+        ("mellin_cap_1.5", r"Mellin Clipped ($h_{\max}=1.5$)", "#059669", "s", "-"),
+    ]:
+        rows = ser[key]
+        ts = np.array([r["T"] for r in rows])
+        tnl = np.array([r["T_times_nl_d4"] for r in rows])
+        ax1.plot(ts, tnl, marker=mk, ls=ls, color=col, lw=2.1, ms=5.2, label=lbl)
+    ax1.set_xscale("log", base=2)
+    ax1.set_xticks([16, 32, 64, 128])
+    ax1.get_xaxis().set_major_formatter(plt.ScalarFormatter())
+    ax1.set_ylim(0.2, 4.7)
+    ax1.set_xlabel(r"Iterations $T$")
+    ax1.set_ylabel(r"Normalized 4D Pairwise-PEP $T \cdot \mathrm{NL}_4(T)$")
+    ax1.set_title(r"(a) 4D Mode-Coupling Horizon Scaling")
+    ax1.legend(loc="upper left", fontsize=7.8, frameon=True, framealpha=0.93)
+
+    # Panel (b): Gap 2 T=64 h_cap trade-off sweep (V_lin vs NL4)
+    ax2 = axes[1]
+    sw = gap2_data["hcap_sweep_T64"]
+    caps = np.array([r["actual_h_max"] for r in sw])
+    vlin = np.array([r["lin_worst"] * 64.0 for r in sw])
+    vnl4 = np.array([r["T_times_nl_d4"] for r in sw])
+
+    ax2.plot(caps, vlin, "o--", color="#1D4ED8", lw=2.2, ms=5.2, label=r"Linear Worst-Case $T \cdot V_{\mathrm{lin}}$")
+    ax2.plot(caps, vnl4, "s-", color="#DC2626", lw=2.4, ms=5.5, label=r"4D Pairwise-PEP $T \cdot \mathrm{NL}_4$")
+    ax2.axhline(0.7417, color="#6B7280", ls=":", lw=1.5, label=r"Constant EG ($h=1/\sqrt{2}$): $0.742$")
+    ax2.axvline(2.0, color="#059669", ls="-.", lw=1.4, alpha=0.85)
+    ax2.annotate("Clipped sweet spot\n" + r"$h_{\max}\approx 1.75\mathrm{-}2.0$",
+                 xy=(2.0, 0.501), xytext=(0.92, 0.66),
+                 fontsize=8.2, fontweight="bold", color="#065F46",
+                 arrowprops=dict(arrowstyle="->", color="#059669", lw=1.1))
+    ax2.set_xlabel(r"Stepsize Cap $h_{\max}$ (at $T = 64$)")
+    ax2.set_ylabel(r"Normalized Worst-Case $64 \cdot V(64)$")
+    ax2.set_title(r"(b) Tail-Clipping Threshold at $T = 64$")
+    ax2.legend(loc="lower left", fontsize=7.8, frameon=True, framealpha=0.93)
+
+    # Panel (c): Gap 4 Anytime Doubling-Trick Mellin vs Fixed-T Mellin vs Constant EG
+    ax3 = axes[2]
+    b400 = gap4_data["benchmarks"]["bilinear_400d"]["rows"]
+    sl400 = gap4_data["benchmarks"]["bilinear_400d"]["slopes"]
+    ts_b = np.array([r["t"] for r in b400])
+    ax3.loglog(ts_b, [r["const_EG"] for r in b400], "o--", color="#6B7280", lw=1.9, ms=4.5,
+               label=f"400D Bilin: Const EG (slope {sl400['const_EG']:.2f})")
+    ax3.loglog(ts_b, [r["anytime_doubling"] for r in b400], "D-", color="#DC2626", lw=2.3, ms=5.0,
+               label=f"400D Bilin: Anytime Mellin ({sl400['anytime_doubling']:.2f})")
+    ax3.loglog(ts_b, [r["fixed_mellin_r1"] for r in b400], "s-", color="#7C3AED", lw=2.0, ms=4.5,
+               label=f"400D Bilin: Fixed-$T$ Mellin ({sl400['fixed_mellin_r1']:.2f})")
+
+    pr10 = gap4_data["benchmarks"]["proj_rot_80d"]["R_0.10"]
+    ts_pr = np.array([r["t"] for r in pr10])
+    ax3.loglog(ts_pr, [r["const_EG"] for r in pr10], "^:", color="#9CA3AF", lw=1.7, ms=4.8,
+               label=r"80D PR($0.10$): Const EG")
+    ax3.loglog(ts_pr, [r["anytime_doubling"] for r in pr10], "v-", color="#059669", lw=2.1, ms=5.0,
+               label=r"80D PR($0.10$): Anytime Mellin")
+    ax3.loglog(ts_pr, [r["fixed_mellin_r1"] for r in pr10], "x-.", color="#0D9488", lw=1.7, ms=5.2,
+               label=r"80D PR($0.10$): Fixed-$T$ Mellin")
+
+    ax3.set_xlabel(r"Iterations $t$ (Unknown Horizon)")
+    ax3.set_ylabel(r"Last-Iterate $\|F(z_t)\|^2$")
+    ax3.set_title(r"(c) Anytime Doubling-Trick Mellin ($r=1$)")
+    ax3.legend(loc="lower left", fontsize=7.3, frameon=True, framealpha=0.92)
+
+    fig.tight_layout()
+    save_fig(fig, "fig6_nonlinear_scaling_and_anytime.png")
+
+
 if __name__ == "__main__":
     mellin_data = load_json("mellin_theory_results.json")
     t2_data = load_json("unanchored_t2_results.json")
     nl_data = load_json("nonlinear_pep_results.json")
     bench_data = load_json("benchmarks_results.json")
+    gap1_data = load_json("gap1_nonsmooth_results.json")
+    gap2_data = load_json("gap2_nonlinear_results.json")
+    gap3_data = load_json("gap3_tight_bounds_results.json")
+    gap4_data = load_json("gap4_anytime_results.json")
 
     make_fig1(mellin_data, t2_data)
     make_fig2(mellin_data)
     make_fig3(bench_data)
     make_fig4(nl_data, bench_data)
-    print("All 4 publication-quality figures generated successfully.")
+    make_fig5(gap1_data, gap3_data, t2_data)
+    make_fig6(gap2_data, gap4_data)
+    print("All 6 publication-quality figures generated successfully.")

@@ -311,6 +311,100 @@ theorem hurwitz_reflection_prod_le {x y : R} (hx : (0 : R) ≤ x)
       exact mul_le_mul (hurwitz_reflection_factor_le (y := y) (b := b) hx ha) ih
         (polyNormSq_nonneg x y rs2) (add_nonneg (sq_nonneg (x + a)) (sq_nonneg (y - b)))
 
+-- ============================================================================
+-- THEOREM F: Sign Lemma Algebraic Preconditions for Q_r(x) = 1 - (2-r)x + x^2
+-- ============================================================================
+
+/-- Exact algebraic decomposition of `Q_r(x) = 1 - (2 - r) x + x^2` around `1`:
+      `Q_r(x) + x * ((2 - r) - x) = 1`. -/
+theorem qr_sub_one_identity (r x : R) :
+    (1 - (2 - r) * x + x ^ 2) + x * ((2 - r) - x) = 1 := by
+  grind
+
+/-- Sign Lemma Precondition 1: `Q_r(x) ≤ 1` for all `0 ≤ x ≤ 2 - r`,
+    yielding `log Q_r(x) ≤ 0` on `(0, 2 - r]` (and hence `H_r(y) ≤ 0` on `(0, 2 - r]`). -/
+theorem qr_le_one_on_interval {r x : R} (hx0 : (0 : R) ≤ x) (hxr : x ≤ 2 - r) :
+    1 - (2 - r) * x + x ^ 2 ≤ 1 :=
+  le_of_add_eq_of_nonneg (qr_sub_one_identity r x)
+    (OCR.mul_nonneg hx0 (sub_nonneg_of_le hxr))
+
+/-- Sign Lemma Precondition 2: `1 ≤ Q_r(x)` for all `x ≥ max(0, 2 - r)`,
+    yielding `log Q_r(x) ≥ 0` on `[2 - r, ∞)` (and hence `H_r(y) = -∫_y^∞ ≤ 0` for `y > 2 - r`). -/
+theorem qr_ge_one_above {r x : R} (hx0 : (0 : R) ≤ x) (hxr : 2 - r ≤ x) :
+    (1 : R) ≤ 1 - (2 - r) * x + x ^ 2 := by
+  have hid : (1 : R) + x * (x - (2 - r)) = 1 - (2 - r) * x + x ^ 2 := by grind
+  exact le_of_add_eq_of_nonneg hid (OCR.mul_nonneg hx0 (sub_nonneg_of_le hxr))
+
+-- ============================================================================
+-- THEOREM G: Discrete Quantile Stability Condition (Division-Free Equivalence)
+-- ============================================================================
+
+/-- Division-free equivalence for the equal-stepsize (`r = 1`, `q* = 3/4`) discrete quantile
+    small-`u` stability condition: `3 λ c_min ≤ (1 - λ) c_0 ↔ λ (c_0 + 3 c_min) ≤ c_0`. -/
+theorem quantile_stability_r1_iff (lam c0 cmin : R) :
+    3 * lam * cmin ≤ (1 - lam) * c0 ↔ lam * (c0 + 3 * cmin) ≤ c0 := by
+  constructor
+  · intro h
+    have h1 := add_le_add_right h (lam * c0)
+    have hl : 3 * lam * cmin + lam * c0 = lam * (c0 + 3 * cmin) := by grind
+    have hr : (1 - lam) * c0 + lam * c0 = c0 := by grind
+    rw [hl, hr] at h1
+    exact h1
+  · intro h
+    have h1 := add_le_add_right h (-(lam * c0))
+    have hl : lam * (c0 + 3 * cmin) + -(lam * c0) = 3 * lam * cmin := by grind
+    have hr : c0 + -(lam * c0) = (1 - lam) * c0 := by grind
+    rw [hl, hr] at h1
+    exact h1
+
+/-- General-ratio division-free equivalence with rational critical exponent `q* = p / q`
+    (clearing denominators `(q - p) > 0`):
+      `p λ c_min ≤ (q - p) (1 - λ) c_0 ↔ λ ((q - p) c_0 + p c_min) ≤ (q - p) c_0`. -/
+theorem quantile_stability_general_iff (p q lam c0 cmin : R) :
+    p * lam * cmin ≤ (q - p) * (1 - lam) * c0 ↔
+    lam * ((q - p) * c0 + p * cmin) ≤ (q - p) * c0 := by
+  constructor
+  · intro h
+    have h1 := add_le_add_right h (lam * ((q - p) * c0))
+    have hl : p * lam * cmin + lam * ((q - p) * c0) = lam * ((q - p) * c0 + p * cmin) := by grind
+    have hr : (q - p) * (1 - lam) * c0 + lam * ((q - p) * c0) = (q - p) * c0 := by grind
+    rw [hl, hr] at h1
+    exact h1
+  · intro h
+    have h1 := add_le_add_right h (-(lam * ((q - p) * c0)))
+    have hl : lam * ((q - p) * c0 + p * cmin) + -(lam * ((q - p) * c0)) = p * lam * cmin := by grind
+    have hr : (q - p) * c0 + -(lam * ((q - p) * c0)) = (q - p) * (1 - lam) * c0 := by grind
+    rw [hl, hr] at h1
+    exact h1
+
+-- ============================================================================
+-- THEOREM H: Root-Damped Hurwitz Factorization & Three-Part Dual Weight Bound
+-- ============================================================================
+
+/-- Exact scaled quadratic factorization identity for a conjugate root pair `r = a ± i b`:
+      `(a^2 + b^2) - 2 a s + s^2 = (a - s)^2 + b^2`.
+    Dividing by `a^2 + b^2 > 0` gives `1 - β s + α β s^2` with `β = 2a/(a^2+b^2) > 0`, `α = 1/(2a) > 0`. -/
+theorem hurwitz_quad_factor_identity (a b s : R) :
+    (a ^ 2 + b ^ 2) - 2 * a * s + s ^ 2 = (a - s) ^ 2 + b ^ 2 := by
+  grind
+
+/-- Exact division-free equivalence for root-damped Hurwitz step capping (`α = 1/(2a) ≤ α_max`):
+    if `0 ≤ γ` and `2 γ α_max = 1`, then clamping `γ ≤ a` guarantees `1 ≤ 2 a α_max`. -/
+theorem damped_hurwitz_alpha_cap {a gamma amax : R} (hamax : (0 : R) ≤ amax)
+    (hga : gamma ≤ a) (hdef : 2 * gamma * amax = 1) :
+    (1 : R) ≤ 2 * a * amax := by
+  have h1 : 2 * gamma ≤ 2 * a := mul_le_mul_of_nonneg_left hga two_nonneg
+  have h2 : (2 * gamma) * amax ≤ (2 * a) * amax := mul_le_mul_of_nonneg_right h1 hamax
+  have heq : 2 * gamma * amax = (2 * gamma) * amax := by grind
+  rw [← hdef, heq]
+  exact h2
+
+/-- Normalization lower bound for the 3-part zero-log dual measure:
+      `W = (α + p*) δ^{-q*} + (β - p*) ≥ (α + p*) δ^{-q*}` whenever `p* ≤ β`. -/
+theorem three_part_dual_weight_ge {alpha pstar dpow beta : R} (hbeta : pstar ≤ beta) :
+    (alpha + pstar) * dpow ≤ (alpha + pstar) * dpow + (beta - pstar) :=
+  le_add_of_nonneg_right (sub_nonneg_of_le hbeta)
+
 end OrderLemmas
 
 -- Concrete consistency witness: `Int` satisfies `OrderedCommRing`!
@@ -322,6 +416,12 @@ instance : OrderedCommRing Int where
   mul_nonneg := Int.mul_nonneg
   zero_le_one := by decide
   le_total := Int.le_total
+
+/-- Concrete arithmetic certificate for the published `r = 1` discrete quantile parameters
+    (`h0 = 4/5 => c0 = 16/25`, `h_min = 12/5 => c_min = 144/25`, `λ = 4/125 = 0.032`):
+    clearing denominators (`25 * 125`), `3 * 4 * 144 = 1728 ≤ 1936 = 121 * 16`. -/
+theorem quantile_r1_params_valid : (3 : Int) * 4 * 144 ≤ (125 - 4) * 16 := by
+  decide
 
 end MellinHedging
 
@@ -339,3 +439,12 @@ end MellinHedging
 #print axioms MellinHedging.hurwitz_reflection_factor_identity
 #print axioms MellinHedging.hurwitz_reflection_factor_le
 #print axioms MellinHedging.hurwitz_reflection_prod_le
+#print axioms MellinHedging.qr_sub_one_identity
+#print axioms MellinHedging.qr_le_one_on_interval
+#print axioms MellinHedging.qr_ge_one_above
+#print axioms MellinHedging.quantile_stability_r1_iff
+#print axioms MellinHedging.quantile_stability_general_iff
+#print axioms MellinHedging.hurwitz_quad_factor_identity
+#print axioms MellinHedging.damped_hurwitz_alpha_cap
+#print axioms MellinHedging.three_part_dual_weight_ge
+#print axioms MellinHedging.quantile_r1_params_valid

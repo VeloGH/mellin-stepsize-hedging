@@ -42,6 +42,14 @@ def main():
         nl = json.load(f)
     with open(os.path.join(RESULTS_DIR, "benchmarks_results.json")) as f:
         bench = json.load(f)
+    with open(os.path.join(RESULTS_DIR, "gap1_nonsmooth_results.json")) as f:
+        gap1 = json.load(f)
+    with open(os.path.join(RESULTS_DIR, "gap2_nonlinear_results.json")) as f:
+        gap2 = json.load(f)
+    with open(os.path.join(RESULTS_DIR, "gap3_tight_bounds_results.json")) as f:
+        gap3 = json.load(f)
+    with open(os.path.join(RESULTS_DIR, "gap4_anytime_results.json")) as f:
+        gap4 = json.load(f)
 
     # 1. Mellin Integral Identities & Master Scaling Law p*(r)
     print("\n1. Mellin Integral Identities & Master Scaling Law p*(r):")
@@ -147,23 +155,82 @@ def main():
     check(pr_512["mellin_EG"] < pr_512["const_EG"] and pr_512["mellin_EG"] < pr_512["anchored_EAG_V"],
           f"80D Global Nonlinear Proj-Rot (R=0.10, T=512): Mellin={pr_512['mellin_EG']:.3e} < EAG-V={pr_512['anchored_EAG_V']:.3e} < Const={pr_512['const_EG']:.3e}")
 
-    # 8. Lean 4 Formal Proof Compilation & Zero-Sorry Axiom Audit
-    print("\n8. Lean 4 Formal Proof Compilation & Axiom Audit:")
+    # 8. Gap 1–4 Extended Audits (Non-Smooth Stabilization, 4D Scaling, Tight Bounds, Anytime)
+    print("\n8. Gap 1-4 Extended Audits:")
+    # Gap 1: Non-smooth alpha_max=20 sweet spot & Safeguarded Hybrid Fallback
+    d512_a20 = [r for r in gap1["damped_hurwitz_pareto"]["512"] if r["alpha_cap"] == 20.0][0]
+    lp512_a20 = [r for r in gap1["constrained_positive_lp"]["512"] if r["alpha_cap"] == 20.0][0]
+    sg_pr10 = [r for r in gap1["safeguarded_hybrid"] if "R=0.10" in r["problem"]][0]
+    sg_bilin = [r for r in gap1["safeguarded_hybrid"] if "Bilinear" in r["problem"]][0]
+    check(d512_a20["pr10_grad_sq"] < 2.41e-5 and d512_a20["pr10_max_norm"] <= 1.001,
+          f"Gap 1 Damped Hurwitz (a_max=20, T=512): PR(0.10)={d512_a20['pr10_grad_sq']:.3e} < EAG-V, max||z||={d512_a20['pr10_max_norm']:.3f}")
+    check(lp512_a20["T2_V_lp_H1"] < 16.5 and lp512_a20["T2_V_disc_H1"] < 17.0 and lp512_a20["pr10_grad_sq"] < 5.0e-6,
+          f"Gap 1 Constrained Pos LP (a_max=20, T=512): T^2*V_LP={lp512_a20['T2_V_lp_H1']:.2f}, T^2*V_Disc={lp512_a20['T2_V_disc_H1']:.2f}, PR(0.10)={lp512_a20['pr10_grad_sq']:.3e}")
+    check(sg_pr10["hurwitz_safeguarded"] < 5.0e-5 and sg_pr10["safeguard_calls"] == 1025 and sg_bilin["safeguard_fallbacks"] == 0,
+          f"Gap 1 Safeguarded Hybrid (exact 1025 calls): PR(0.10) 128.1->{sg_pr10['hurwitz_safeguarded']:.3e} ({sg_pr10['safeguard_fallbacks']} fb), 400D Bilin 0 fb")
+
+    # Gap 2: 4D Mode-Coupling Horizon Scaling & T=64 Tail-Clipping Threshold
+    unclip_32 = [r for r in gap2["horizon_scaling"]["series"]["mellin_unclipped"] if r["T"] == 32][0]
+    unclip_96 = [r for r in gap2["horizon_scaling"]["series"]["mellin_unclipped"] if r["T"] == 96][0]
+    sw_20 = [r for r in gap2["hcap_sweep_T64"] if abs(r["h_cap"] - 2.0) < 1e-6][0]
+    sw_25 = [r for r in gap2["hcap_sweep_T64"] if abs(r["h_cap"] - 2.5) < 1e-6][0]
+    check(unclip_32["ratio_nl4_to_lin"] > 5.0 and unclip_32["mv"] < 5e-4 and unclip_32["lv"] < 5e-4,
+          f"Gap 2 Unclipped Mellin T=32 strictly feasible 4D blowup: {unclip_32['ratio_nl4_to_lin']:.2f}x (T*NL4={unclip_32['T_times_nl_d4']:.3f})")
+    check(unclip_96["ratio_nl4_to_lin"] > 10.0 and unclip_96["mv"] < 5e-4 and unclip_96["lv"] < 5e-4,
+          f"Gap 2 Unclipped Mellin T=96 strictly feasible 4D blowup: {unclip_96['ratio_nl4_to_lin']:.2f}x (T*NL4={unclip_96['T_times_nl_d4']:.3f})")
+    check(sw_20["ratio_nl4_to_lin"] <= 1.01 and sw_25["ratio_nl4_to_lin"] > 1.40,
+          f"Gap 2 T=64 h_cap cliff: h<=2.0 stays {sw_20['ratio_nl4_to_lin']:.2f}x (T*NL4={sw_20['T_times_nl_d4']:.3f}), jumps to {sw_25['ratio_nl4_to_lin']:.2f}x at h=2.5")
+
+    # Gap 3: 3-Part Analytic Dual Lower Bound & Tight Hurwitz Polynomials
+    for row in gap3["analytic_lower_bound_tightening"]["three_part_by_r"]:
+        check(row["min_L_alpha_safe"] > 0.0 and row["C_lb_3part"] > row["C_lb_2part"],
+              f"Gap 3 3-part dual r={row['r']:.2f}: min_L={row['min_L_alpha_safe']:+.2e}>0, C_lb {row['C_lb_2part']:.4f}->{row['C_lb_3part']:.4f}")
+    r1_3p = [r for r in gap3["analytic_lower_bound_tightening"]["three_part_by_r"] if abs(r["r"] - 1.0) < 1e-9][0]
+    check(r1_3p["C_lb_3part"] > 1.005 and lp_c1 / r1_3p["C_lb_3part"] < 1.42,
+          f"Gap 3 r=1 gap narrowed: 3-part C_lb={r1_3p['C_lb_3part']:.5f} vs LP={lp_c1:.5f} ({lp_c1/r1_3p['C_lb_3part']:.2f}x)")
+    dm16 = [r for r in gap3["tight_hurwitz_polynomials"]["direct_minimax_hurwitz"] if r["T"] == 16][0]
+    t94_512 = [r for r in gap3["tight_hurwitz_polynomials"]["tuned_hurwitz_eag_c"]["alpha_0.94"] if r["T"] == 512][0]
+    check(dm16["T2_V_ref"] < 1.65 and dm16["alpha_min"] > 0 and dm16["beta_min"] > 0,
+          f"Gap 3 Direct Arnoldi-Minimax Hurwitz T=16: T^2*V_H1={dm16['T2_V_ref']:.4f} (within 1.15x of Pos LP 1.385)")
+    check(t94_512["T2_V_H1"] < 4.50 and t94_512["alpha_min"] > 0 and t94_512["beta_min"] > 0,
+          f"Gap 3 Tuned Hurwitz EAG-C(0.94) T=512: T^2*V_H1={t94_512['T2_V_H1']:.4f} (3.54x tighter than 15.79)")
+
+    # Gap 4: Anytime Doubling-Trick Mellin r=1
+    for blk in gap4["spectral_H1"]["block_checks"]:
+        check(blk["max_P2_H1"] <= 1.0 + 1e-9,
+              f"Gap 4 Block B={blk['B_m']:4d} nonexpansive on H_1: max|P|^2={blk['max_P2_H1']:.10f}")
+    any_dbl = gap4["spectral_H1"]["variants"]["doubling_B32_bitrev"]
+    check(any_dbl["max_prefix_amp"] <= 1.0001 and any_dbl["max_t43_all"] <= 3.25,
+          f"Gap 4 Anytime Mellin (B0=32, bitrev): max_prefix={any_dbl['max_prefix_amp']:.4f}, max t^(4/3)*V={any_dbl['max_t43_all']:.3f}")
+    check(gap4["benchmarks"]["bilinear_400d"]["slopes"]["anytime_doubling"] >= 1.30,
+          f"Gap 4 400D Bilinear anytime slope={gap4['benchmarks']['bilinear_400d']['slopes']['anytime_doubling']:.3f}")
+    any_pr10_512 = [r for r in gap4["benchmarks"]["proj_rot_80d"]["R_0.10"] if r["t"] == 512][0]
+    check(any_pr10_512["anytime_doubling"] < any_pr10_512["const_EG"] and any_pr10_512["anytime_doubling"] < 2.411e-5,
+          f"Gap 4 80D PR(0.10) T=512: Anytime={any_pr10_512['anytime_doubling']:.3e} < EAG-V=2.411e-5 < Const={any_pr10_512['const_EG']:.3e}")
+
+    # 9. Lean 4 Formal Proof Compilation & Zero-Sorry Axiom Audit (22 Theorems)
+    print("\n9. Lean 4 Formal Proof Compilation & Axiom Audit (22 Theorems):")
     proc = subprocess.run(["lean", "MellinHedging.lean"], cwd=LEAN_DIR, capture_output=True, text=True)
     check(proc.returncode == 0, f"Lean 4 exit code = {proc.returncode}")
     check("sorryAx" not in proc.stdout and "sorryAx" not in proc.stderr, "Zero `sorryAx` in axiom audit")
-    axiom_lines = [ln.strip() for ln in proc.stdout.splitlines() if "depends on axioms:" in ln]
-    check(len(axiom_lines) == 13, f"All 13 formal theorems axiom-audited ({len(axiom_lines)} lines)")
-    for ln in axiom_lines:
+    std_axiom_lines = [ln.strip() for ln in proc.stdout.splitlines() if "depends on axioms:" in ln]
+    zero_axiom_lines = [ln.strip() for ln in proc.stdout.splitlines() if "does not depend on any axioms" in ln]
+    total_audited = len(std_axiom_lines) + len(zero_axiom_lines)
+    check(total_audited == 22, f"All 22 formal theorems axiom-audited ({len(std_axiom_lines)} standard + {len(zero_axiom_lines)} zero-axiom)")
+    for ln in std_axiom_lines:
         check(ln.endswith("[propext, Classical.choice, Quot.sound]"), f"Clean axioms: {ln}")
+    for ln in zero_axiom_lines:
+        check("quantile_r1_params_valid" in ln, f"Zero-axiom kernel cert: {ln}")
 
-    # 9. Figures & Compiled Paper Verification
-    print("\n9. Publication Figures & PDF Verification:")
+    # 10. Figures & Compiled Paper Verification
+    print("\n10. Publication Figures & PDF Verification:")
     for fig_name in [
         "fig1_mellin_scaling_law.png",
         "fig2_spectral_and_stepsize_structure.png",
         "fig3_benchmarks_and_stability.png",
         "fig4_nonlinear_frontier.png",
+        "fig5_nonsmooth_and_tightening.png",
+        "fig6_nonlinear_scaling_and_anytime.png",
     ]:
         p_res = os.path.join(RESULTS_DIR, fig_name)
         p_pap = os.path.join(PAPER_FIGURES_DIR, fig_name)

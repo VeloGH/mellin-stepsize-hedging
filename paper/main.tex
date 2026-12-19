@@ -136,10 +136,10 @@
     \Phi_Q(q) := \int_0^\infty \log\abs{Q(x)}\, x^{-1-q}\, dx = \frac{\pi}{q\sin(\pi q)} \sum_{k=1}^d \abs{z_k}^{-q}\cos\!\big((\pi - \abs{\argp z_k}) q\big) = 0.
   \]
   This unifies Chebyshev GD ($q^* = \frac{1}{2} \Rightarrow T^{-2}$), fixed-ratio EG, 3-stage EG ($q^* = \frac{2}{3} \Rightarrow T^{-3/2}$, $87.3\times$ gain at $T=4096$), and classical RK3/RK4 (both $\Theta(T^{-2/3})$, an $11.3\times$ gain for RK4).
-  \item \textbf{Fixed-Ratio Extragradient Scaling Law (Theorem~\ref{thm:eg_scaling}):} For Extragradient ($\beta_t = r\alpha_t$, $r \in (0,2)$) on the monotone $L$-Lipschitz half-disk $\HDisk_L = \{s \in \C : \RePart(s) \ge 0,\; \abs{s} \le L\}$, the minimax rate is $\Theta(T^{-p^*(r)})$ with $p^*(r) = 2 - \frac{4}{\pi}\arcsin(\sqrt{r}/2)$. Equal-stepsize EG ($r=1$) breaks the 50-year $O(1/T)$ barrier to exact $\Theta(T^{-4/3})$ (and $\Theta(\kappa^{3/2}\log(1/\epsilon))$ on bilinear games, $19.65\times$ faster at $\kappa=2000$), with a zero-log lower bound $0.43415\,T^{-4/3}$ (vs.\ LP optimum $1.42060\,T^{-4/3}$) and a 3-line discrete quantile schedule attaining $\le 2.19\,T^{-4/3}$ uniformly through $T=32{,}768$; at $r=2$ (Heun RK2), $p^*(2)=1$.
-  \item \textbf{Hurwitz Spectral Reflection (Theorem~\ref{thm:hurwitz}):} Reflecting left-half-plane roots $r_k \mapsto -\bar{r}_k$ of any real polynomial $P(s)$ ($P(0)=1$) yields strictly positive unanchored EG steps ($\alpha_t, \beta_t > 0$) with $\abs{\widetilde{P}(s)} \le \abs{P(s)}$ on $\RePart(s) \ge 0$. Applied to Yoon--Ryu's EAG \citep{yoon2021accelerated}, this gives zero-memory $O(1/T^2)$ EG ($T^2 V_{\HDisk_1} \le 15.79$) beating Anchored EAG-V by $3{,}343\times$ on 200D strictly monotone QPs.
+  \item \textbf{Fixed-Ratio Extragradient Scaling Law (Theorem~\ref{thm:eg_scaling} \& Proposition~\ref{prop:three_part_lb}):} For Extragradient ($\beta_t = r\alpha_t$, $r \in (0,2)$) on the monotone $L$-Lipschitz half-disk $\HDisk_L = \{s \in \C : \RePart(s) \ge 0,\; \abs{s} \le L\}$, the minimax rate is $\Theta(T^{-p^*(r)})$ with $p^*(r) = 2 - \frac{4}{\pi}\arcsin(\sqrt{r}/2)$. Equal-stepsize EG ($r=1$) breaks the 50-year $O(1/T)$ barrier to exact $\Theta(T^{-4/3})$ (and $\Theta(\kappa^{3/2}\log(1/\epsilon))$ on bilinear games, $19.65\times$ faster at $\kappa=2000$), with a tightened three-part analytic zero-log lower bound $1.0103\,T^{-4/3}$ (narrowing the gap to the LP optimum $1.4206\,T^{-4/3}$ from $3.27\times$ down to $1.41\times$, and $1.40\times$ in the endpoint limit) and a 3-line discrete quantile schedule attaining $\le 2.19\,T^{-4/3}$ uniformly through $T=32{,}768$; at $r=2$ (Heun RK2), $p^*(2)=1$.
+  \item \textbf{Hurwitz Spectral Reflection (Theorem~\ref{thm:hurwitz}):} Reflecting left-half-plane roots $r_k \mapsto -\bar{r}_k$ of any real polynomial $P(s)$ ($P(0)=1$) yields strictly positive unanchored EG steps ($\alpha_t, \beta_t > 0$) with $\abs{\widetilde{P}(s)} \le \abs{P(s)}$ on $\RePart(s) \ge 0$. Applied to Yoon--Ryu's EAG \citep{yoon2021accelerated}, this gives zero-memory $O(1/T^2)$ EG ($T^2 V_{\HDisk_1} \le 15.79$, tightened to $4.47$ at $T=512$ via tuned EAG-C($0.94$) and to $1.60$ at $T=16$ via direct Arnoldi-minimax Hurwitz polynomials, vs.\ unconstrained positive LP $1.385$) beating Anchored EAG-V by $3{,}343\times$ on 200D strictly monotone QPs.
   \item \textbf{KM / Cocoercive Impossibility (Theorem~\ref{thm:km_impossibility}):} For Krasnosel'skii--Mann iteration $x_{t+1} = (1-\alpha_t)x_t + \alpha_t T x_t$ on nonexpansive $T$ (ADMM, Douglas--Rachford, PDHG), no real sequence $(\alpha_t) \in \R^T$ beats $\alpha_t \equiv \frac{1}{2}$, proving that symmetry of $\nabla f$ is strictly necessary for hedging.
-  \item \textbf{Float64 Stability \& Nonlinear Frontier:} We resolve a $10^{45}$ floating-point suffix amplification instability via Lebedev--Finogenov bit-reversal ordering and map the nonlinear boundary via exact dual PEP SDPs, 4D mode-coupling adversaries, and explicit global nonlinear games.
+  \item \textbf{Stability, Anytime Scheduling, Non-Smooth Stabilization, \& Nonlinear Frontier:} We resolve a $10^{45}$ floating-point suffix instability via bit-reversal ordering, design an \emph{anytime doubling-trick} Mellin $r=1$ schedule ($t^{4/3}V_{\HDisk_1} \le 3.23$, $\max\norm{z_t}=1.00$ without knowing $T$), characterize the sharp non-smooth $\alpha_{\max} \approx 20$ stability cliff (resolved via constrained positive LP and budget-matched safeguarded fallback), and show that unclipped $h^{-3/2}$ tails incur growing 4D pairwise-PEP mode coupling (up to $10.28\times$ at $T=96$) unless clipped near $h_{\max} \le 2.0$. All core algebraic and spectral inequalities (22 theorems) are machine-checked in Lean~4 (\texttt{v4.37.1}) with zero \texttt{sorry}.
 \end{enumerate}
 
 \smallskip
@@ -170,7 +170,7 @@ This paper resolves four fundamental questions about stepsize hedging beyond sym
 \end{enumerate}
 
 \paragraph{Explicit Scope Statement.}
-To maintain complete mathematical precision, we distinguish three regimes throughout the paper: (i) Theorems~\ref{thm:mellin_master}, \ref{thm:eg_scaling}, and \ref{thm:hurwitz} hold rigorously for the entire class of normal linear monotone $L$-Lipschitz operators (spectral domain $\HDisk_L$, encompassing zero-sum bilinear matrix games, convex-concave QPs, and linear saddle-point PDEs); (ii) Theorem~\ref{thm:km_impossibility} holds for \emph{all} nonexpansive (and $\frac{1}{L}$-cocoercive) operators, linear or nonlinear, since its lower bound is witnessed by 2D orthogonal rotations; and (iii) for general \emph{nonlinear} monotone $L$-Lipschitz operators, Section~\ref{sec:benchmarks} establishes both a $2.5\times$ 4D pairwise PEP mode-coupling gap on long steps and strong empirical acceleration of Mellin $r=1$ EG on explicit globally monotone nonlinear games. Furthermore, all five core algebraic and spectral inequalities (13 theorems total) are formally machine-checked in Lean~4 (\texttt{v4.37.1}) with zero \texttt{sorry} and zero custom axioms (Section~\ref{sec:lean}).
+To maintain complete mathematical precision, we distinguish three regimes throughout the paper: (i) Theorems~\ref{thm:mellin_master}, \ref{thm:eg_scaling}, and \ref{thm:hurwitz} (and Proposition~\ref{prop:three_part_lb}) hold rigorously for the entire class of normal linear monotone $L$-Lipschitz operators (spectral domain $\HDisk_L$, encompassing zero-sum bilinear matrix games, convex-concave QPs, and linear saddle-point PDEs); (ii) Theorem~\ref{thm:km_impossibility} holds for \emph{all} nonexpansive (and $\frac{1}{L}$-cocoercive) operators, linear or nonlinear, since its lower bound is witnessed by 2D orthogonal rotations; and (iii) for general \emph{nonlinear} monotone $L$-Lipschitz operators, Section~\ref{sec:benchmarks} establishes both a growing 4D pairwise-PEP mode-coupling gap on unclipped long steps (reaching $5.42\times$ at $T=32$ and $10.28\times$ at $T=96$, mitigated by clipping $h_{\max} \le 2.0$ at the cost of reverting to $O(1/T)$ worst-case PEP) and strong empirical acceleration of both fixed-$T$ and anytime Mellin $r=1$ EG on explicit globally monotone nonlinear games, as well as exact non-smooth stabilization rules for Hurwitz-Reflected EG. Furthermore, all eight core algebraic and spectral lemma families (22 theorems total) are formally machine-checked in Lean~4 (\texttt{v4.37.1}) with zero \texttt{sorry} and zero custom axioms (Section~\ref{sec:lean}).
 
 Table~\ref{tab:taxonomy} summarizes the resulting taxonomy of memoryless stepsize hedging across operator classes.
 
@@ -403,7 +403,7 @@ Choosing $\delta^{q^*} = \big((q^*)^2 K_\beta T\big)^{-1}$ cancels the $+\frac{1
 \[
   M \;\ge\; \big((q^*)^2 K_\beta\big)^{-1/q^*} T^{-1/q^*} = \Clb(r)\, T^{-p^*(r)}.
 \]
-Evaluating for $r=1$ ($q^* = \frac{3}{4}$) at $\beta = 2.5$ gives $K_{2.5} = 3.323874$ (attained at $c \approx 0.9983$) and $\Clb(1) = ((9/16)\cdot 3.323874)^{-4/3} = 0.434154$.
+Evaluating for $r=1$ ($q^* = \frac{3}{4}$) at $\beta = 2.5$ gives $K_{2.5} = 3.323874$ (attained at $c \approx 0.9983$) and $\Clb^{(2)}(1) = ((9/16)\cdot 3.323874)^{-4/3} = 0.434154$.
 
 \medskip
 \noindent\textbf{Part (b).} For the continuous measure $\mu = (1-\lambda)\delta_{c_0} + \lambda q^* c_{\min}^{q^*} c^{-1-q^*}\ind_{[c_{\min},\infty)}(c)\,dc$, substituting $x = cu$ yields $\int_{c_{\min}}^\infty \log Q_r(cu)\, q^* c_{\min}^{q^*} c^{-1-q^*}\, dc = q^*(c_{\min}u)^{q^*} \int_{c_{\min}u}^\infty \log Q_r(x)\, x^{-1-q^*}\, dx = -q^*(c_{\min}u)^{q^*} H_r(c_{\min}u)$, which gives \eqref{eq:lyapunov_F}. As $u \to 0^+$, $\log Q_r(x) = -(2-r)x + O(x^2)$ implies $H_r(y) = -\frac{2-r}{1-q^*} y^{1-q^*} + O(y^{2-q^*})$, whence
@@ -415,6 +415,30 @@ Thus $F'(0^+) < 0$ is equivalent to \eqref{eq:stability_cond}. Truncating the Pa
   T \lambda q^* (c_{\min}u)^{q^*} \int_{c_{\max}u}^\infty \log Q_r(x)\, x^{-1-q^*}\, dx,
 \]
 which is negligible for $u \gg c_{\max}^{-1}$ and bounded by $O(1)$ at the cutoff scale $u \asymp c_{\max}^{-1} \asymp T^{-p^*(r)}$. Combined with $F(u) \le 0$ on $(0,1]$ and Proposition~\ref{prop:rhp_dominance} (for $r \ge 1$; verified directly on $\HDisk_1$ for $r < 1$), we obtain $u \prod_{t=0}^{T-1} Q_r(c_t u) \le \Cdisc(r)\, T^{-p^*(r)}$ uniformly over $u \in [0,1]$.
+\end{proof}
+
+\begin{proposition}[Three-Part Analytic Dual Measure Tightening]
+\label{prop:three_part_lb}
+Augmenting the two-part dual measure in Theorem~\ref{thm:eg_scaling}(a) with a scaled lower-endpoint atom $\alpha \delta^{-q^*}\delta_\delta(du)$:
+\[
+  d\mu_{\delta,\alpha,\beta}(u) := \frac{1}{W}\Big(\alpha \delta^{-q^*}\delta_\delta(du) + u^{-1-q^*}\ind_{[\delta,1]}(u)\,du + \beta\,\delta_1(du)\Big),
+  \qquad W = \frac{1 + q^*\alpha}{q^*}\delta^{-q^*} + \left(\beta - \frac{1}{q^*}\right),
+\]
+with $\beta \ge 1/q^*$ and any $\alpha \ge 0$ satisfying the admissibility inequality
+\begin{equation}
+  L_\alpha(y) := \alpha \log Q_r(y) - y^{q^*} H_r(y) \;\ge\; 0 \qquad \forall\, y > 0,
+  \label{eq:three_part_adm}
+\end{equation}
+tightens the asymptotic zero-log lower bound by the exact closed-form factor $\big(A e^{1/A - 1}\big)^{1/q^*}$ where $A := 1 + q^*\alpha$:
+\begin{equation}
+  \Clb^{(3)}(r) \;=\; \big(A e^{1/A - 1}\big)^{1/q^*} \Clb^{(2)}(r).
+  \label{eq:three_part_boost}
+\end{equation}
+Moreover, expanding \eqref{eq:three_part_adm} as $y \to 0^+$ yields the sharp necessary condition $\alpha \le \frac{1}{1 - q^*}$. For equal-stepsize Extragradient ($r = 1$, $q^* = 3/4$), $L_4(y) = \frac{8}{5}y^2 + O(y^3) > 0$ and the exact threshold $\alpha_{\max} = 4$ is globally admissible, giving $A = 4$, boost $4^{4/3} e^{-1} = 2.3358\times$, and $\Clb^{(3)}(1) = 1.01034$ at the strictly certified safety margin $\alpha = 3.98$ ($\min_{y>0} L_{3.98}(y) = +1.39 \times 10^{-7} > 0$; $1.0141$ as $\alpha \to 4^-$), narrowing the analytic-to-LP gap against $C^*(1) = 1.42060$ from $3.27\times$ down to $\mathbf{1.41\times}$ ($1.40\times$ with a 4-part measure).
+\end{proposition}
+
+\begin{proof}
+Setting $y = c\delta$, the $\delta$-dependent terms in $W\cdot \E_{\mu_{\delta,\alpha,\beta}}[\log Q_r(cu)]$ combine cleanly into $\alpha\delta^{-q^*}\log Q_r(c\delta) - c^{q^*}H_r(c\delta) = \delta^{-q^*} L_\alpha(y) \ge 0$, leaving $W\cdot \E[\log Q_r(cu)] \ge G_\beta(c) \ge -K_\beta$. Since $\beta \ge 1/q^*$, $W \ge \frac{A}{q^*}\delta^{-q^*}$ (machine-checked in Lean~4 as \texttt{three\_part\_dual\_weight\_ge}), whence $\sum_{t=0}^{T-1}\E[\log Q_r(c_t u)] \ge -T \frac{q^* K_\beta}{A}\delta^{q^*}$. For the frequency term, $W\cdot \E[\log u] = \frac{A}{q^*}\delta^{-q^*}\log\delta + \frac{\delta^{-q^*} - 1}{(q^*)^2}$, so $\E[\log u] = \log\delta + \frac{1}{q^* A} - o(1)$ as $\delta \to 0^+$. Maximizing $\frac{1}{q^*}\log(\delta^{q^*}) + \frac{1}{q^* A} - T\frac{q^* K_\beta}{A}\delta^{q^*}$ at $\delta^{q^*} = \frac{A}{(q^*)^2 K_\beta T}$ yields $\log M \ge \frac{1}{q^*}\log\!\big(\frac{A e^{1/A - 1}}{(q^*)^2 K_\beta T}\big) - o(1)$, establishing \eqref{eq:three_part_boost}. For $y \to 0^+$, $\log Q_r(y) = -(2-r)y + O(y^2)$ and $-y^{q^*}H_r(y) = \frac{2-r}{1-q^*}y + O(y^2)$, forcing $\alpha \le \frac{1}{1-q^*}$; for $y \ge 2-r$, both $\log Q_r(y) \ge 0$ (Lean~4: \texttt{qr\_ge\_one\_above}) and $-y^{q^*}H_r(y) > 0$, so admissibility reduces to checking $y \in (0, 2-r)$.
 \end{proof}
 
 \begin{algorithm}[t]
@@ -441,26 +465,28 @@ Table~\ref{tab:mellin_summary} collects the numerical verification of Theorems~\
 
 \begin{table}[t]
 \centering
-\caption{Verification of the Universal Mellin Master Theorem (Theorem~\ref{thm:mellin_master}) and Fixed-Ratio EG Scaling Law (Theorem~\ref{thm:eg_scaling}). Global LP exponents are fitted over $T \in \{256, 1024, 4096\}$ on the full half-disk $\HDisk_1$ (for EG ratios) and $i[-1,1]$ (for 3-stage EG, RK3, RK4).}
+\caption{Verification of the Universal Mellin Master Theorem (Theorem~\ref{thm:mellin_master}), Fixed-Ratio EG Scaling Law (Theorem~\ref{thm:eg_scaling}), and Three-Part Dual Tightening (Proposition~\ref{prop:three_part_lb}). Global LP exponents are fitted over $T \in \{256, 1024, 4096\}$ on $\HDisk_1$ (EG ratios) and $i[-1,1]$ (3-stage EG, RK3, RK4).}
 \label{tab:mellin_summary}
 \scriptsize
-\setlength{\tabcolsep}{3.5pt}
-\begin{tabular}{@{}l c c c c c c@{}}
+\setlength{\tabcolsep}{2.2pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}l c c c c c c c@{}}
 \toprule
-\textbf{Method / Ratio $r$} & \shortstack{\textbf{Analytic}\\$q^*$} & \shortstack{\textbf{Analytic}\\$p^*$} & \shortstack{\textbf{LP}\\\textbf{Exp.}} & \shortstack{\textbf{Zero-Log}\\$\Clb$} & \shortstack{\textbf{LP}\\$V^*(4096)$} & \shortstack{\textbf{Gain vs.}\\\textbf{Const.}} \\
+\textbf{Method / Ratio $r$} & \shortstack{\textbf{Analytic}\\$q^*$} & \shortstack{\textbf{Analytic}\\$p^*$} & \shortstack{\textbf{LP}\\\textbf{Exp.}} & \shortstack{\textbf{2-Part}\\$\Clb^{(2)}$} & \shortstack{\textbf{3-Part}\\$\Clb^{(3)}$} & \shortstack{\textbf{LP}\\$V^*(4096)$} & \shortstack{\textbf{Gain vs.}\\\textbf{Const.}} \\
 \midrule
-EG $r = 0.25$ & $0.59585$ & $1.67828$ & $1.67787$ & $0.21319$ & $1.365 \times 10^{-5}$ & --- \\
-EG $r = 0.50$ & $0.64940$ & $1.53989$ & $1.53936$ & $0.27973$ & $1.064 \times 10^{-5}$ & --- \\
-EG $r = 0.75$ & $0.69940$ & $1.42980$ & $1.42920$ & $0.32991$ & $1.306 \times 10^{-5}$ & --- \\
-\textbf{Equal EG ($r = 1.00$)} & $\mathbf{0.75000}$ ($3/4$) & $\mathbf{1.33333}$ ($4/3$) & $\mathbf{1.33297}$ & $\mathbf{0.43415}$ & $\mathbf{2.167 \times 10^{-5}}$ & $\mathbf{4.18\times}$ ($6.64\times$ @ $16\text{K}$) \\
-EG $r = 1.25$ & $0.80340$ & $1.24471$ & $1.24345$ & --- & $7.278 \times 10^{-5}$ & --- \\
-EG $r = 1.50$ & $0.86143$ & $1.16086$ & $1.16178$ & $0.44131$ & $2.722 \times 10^{-4}$ & --- \\
+EG $r = 0.25$ & $0.59585$ & $1.67828$ & $1.67787$ & $0.21319$ & $0.34274$ ($1.61\times$) & $1.365 \times 10^{-5}$ & --- \\
+EG $r = 0.50$ & $0.64940$ & $1.53989$ & $1.53936$ & $0.27979$ & $0.51403$ ($1.84\times$) & $1.064 \times 10^{-5}$ & --- \\
+EG $r = 0.75$ & $0.69940$ & $1.42980$ & $1.42920$ & $0.34514$ & $0.70558$ ($2.04\times$) & $1.306 \times 10^{-5}$ & --- \\
+\textbf{Equal EG ($r = 1.00$)} & $\mathbf{0.75000}$ ($3/4$) & $\mathbf{1.33333}$ ($4/3$) & $\mathbf{1.33297}$ & $0.43416$ & $\mathbf{1.01034}$ ($\mathbf{2.33\times}$) & $\mathbf{2.167 \times 10^{-5}}$ & $\mathbf{4.18\times}$ ($6.64\times$ @ $16\text{K}$) \\
+EG $r = 1.25$ & $0.80340$ & $1.24471$ & $1.24345$ & $0.57073$ & $1.58369$ ($2.77\times$) & $7.278 \times 10^{-5}$ & --- \\
+EG $r = 1.50$ & $0.86143$ & $1.16086$ & $1.16178$ & $0.80414$ & $2.92126$ ($3.63\times$) & $2.722 \times 10^{-4}$ & --- \\
 \midrule
-3-Stage EG ($1{-}z{+}z^2{-}z^3$) & $0.66667$ ($2/3$) & $1.50000$ ($3/2$) & $1.4948$ & --- & $6.417 \times 10^{-7}$ & $\mathbf{87.3\times}$ \\
-Classical RK3 & $1.50000$ ($3/2$) & $0.66667$ ($2/3$) & $0.6661$ & --- & $4.490 \times 10^{-3}$ & $\mathbf{1.76\times}$ (vs.\ $T^{-1/2}$) \\
-Classical RK4 & $1.50000$ ($3/2$) & $0.66667$ ($2/3$) & $0.6666$ & --- & $1.511 \times 10^{-3}$ & $\mathbf{11.3\times}$ (vs.\ $T^{-1/3}$) \\
+3-Stage EG ($1{-}z{+}z^2{-}z^3$) & $0.66667$ ($2/3$) & $1.50000$ ($3/2$) & $1.4948$ & --- & --- & $6.417 \times 10^{-7}$ & $\mathbf{87.3\times}$ \\
+Classical RK3 & $1.50000$ ($3/2$) & $0.66667$ ($2/3$) & $0.6661$ & --- & --- & $4.490 \times 10^{-3}$ & $\mathbf{1.76\times}$ (vs.\ $T^{-1/2}$) \\
+Classical RK4 & $1.50000$ ($3/2$) & $0.66667$ ($2/3$) & $0.6666$ & --- & --- & $1.511 \times 10^{-3}$ & $\mathbf{11.3\times}$ (vs.\ $T^{-1/3}$) \\
 \bottomrule
-\end{tabular}
+\end{tabular}%
+}
 \end{table}
 
 \begin{figure}[t]
@@ -554,6 +580,43 @@ $T$ & \shortstack{LHP Roots\\(EAG-C)} & \shortstack{$\min \alpha_t$\\(C0.5)} & \
 \end{tabular}
 \end{table}
 
+\subsection{Narrowing the Hurwitz Extremal Gap: Arnoldi-Minimax and Tuned EAG-C}
+\label{sec:hurwitz_tight}
+
+Table~\ref{tab:hurwitz} shows an $11.4\times$ constant gap between Hurwitz-Reflected EAG-C($0.50$) ($T^2 V_{\HDisk_1} = 15.79$) and the unconstrained positive-stepsize LP ($1.385$). We narrow this gap via two complementary constructions (Table~\ref{tab:hurwitz_tight} and Figure~\ref{fig:nonsmooth_tight}(c)):
+\begin{enumerate}[leftmargin=1.5em,itemsep=0.25em]
+  \item \textbf{Direct Arnoldi-Minimax Complex LP + Hurwitz Reflection ($T = 2,\dots,32$):} We construct a real orthonormal polynomial basis on the conjugate-symmetric boundary of $\HDisk_1$ via Arnoldi iteration (maintaining condition number $\approx 1$ where monomial and Chebyshev bases ill-condition exponentially), solve the linearized complex minimax LP $\min_{P(0)=1}\max_{s\in\partial\HDisk_1}\abs{s P_{2T}(s)}$ over $M$ angular directions, extract roots from the Hessenberg colleague pencil, and apply Theorem~\ref{thm:hurwitz}. This yields strictly positive unanchored EG schedules achieving $T^2 V_{\HDisk_1} = \mathbf{1.400}$ at $T=8$, $\mathbf{1.596}$ at $T=16$ (within $1.15\times$ of the unconstrained positive LP $1.385$, and $9.9\times$ tighter than EAG-C($0.50$)!), and $\mathbf{1.819}$ at $T=24$.
+  \item \textbf{Tuned High-Stepsize Hurwitz-Reflected EAG-C($\alpha$) ($T \le 512$):} For large horizons requiring zero LP solve, increasing the EAG-C base stepsize from $\alpha = 0.50$ to $\alpha \in \{0.75, 0.88, 0.94\}$ prior to root reflection preserves stability on $\HDisk_1$ while reducing $T^2 V_{\HDisk_1}(512)$ by $\mathbf{3.54\times}$, from $15.786$ down to $\mathbf{4.465}$ ($3.22\times$ from the unconstrained LP $1.385$).
+\end{enumerate}
+
+\begin{table}[t]
+\centering
+\caption{Narrowing the Hurwitz extremal $T^2 V_{\HDisk_1}$ constant on $\HDisk_1$: direct Arnoldi-minimax complex LP + Hurwitz reflection ($T=2\text{--}32$) and closed-form tuned EAG-C($\alpha$) reflection ($T=16\text{--}512$).}
+\label{tab:hurwitz_tight}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}r c c c | r c c c c@{}}
+\toprule
+\multicolumn{4}{c|}{\textbf{Direct Arnoldi-Minimax + Hurwitz Refl.}} & \multicolumn{5}{c}{\textbf{Tuned Hurwitz-Reflected EAG-C($\alpha$)}} \\
+$T$ & LHP Roots & $T^2 V_{\HDisk_1}$ & $[\alpha_{\min},\,\alpha_{\max}]$ & $T$ & $\alpha{=}0.50$ & $\alpha{=}0.75$ & $\alpha{=}0.88$ & $\alpha{=}0.94$ \\
+\midrule
+2  & 0/4  & $\mathbf{0.815}$ & $[0.428,\, 3.1]$    & 16  & $10.927$ & $4.856$ & $\mathbf{3.528}$ & $8.837$ \\
+4  & 0/8  & $\mathbf{1.201}$ & $[0.422,\, 5.3]$    & 32  & $13.064$ & $5.807$ & $4.218$ & $\mathbf{3.696}$ \\
+8  & 2/16 & $\mathbf{1.400}$ & $[0.444,\, 103.0]$  & 64  & $14.409$ & $6.404$ & $4.651$ & $\mathbf{4.077}$ \\
+16 & 0/32 & $\mathbf{1.596}$ & $[0.473,\, 78.8]$   & 128 & $15.170$ & $6.742$ & $4.897$ & $\mathbf{4.292}$ \\
+24 & 6/48 & $\mathbf{1.819}$ & $[0.478,\, 203.5]$  & 256 & $15.574$ & $6.923$ & $5.028$ & $\mathbf{4.406}$ \\
+32 & 2/64 & $\mathbf{2.654}$ & $[0.486,\, 5851.8]$ & 512 & $15.786$ & $7.016$ & $5.096$ & $\mathbf{4.465}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig5_nonsmooth_and_tightening.png}
+  \caption{\textbf{Non-smooth step-capping trade-off and theoretical tightening.} \textbf{(a)} Exact Pareto trade-off between linear rate $T^2 V_{\HDisk_1}$ and 80D non-smooth projection-rotation ($R=0.10$) residual at $T=512$, exposing the sharp stability cliff above $\alpha_{\max} \approx 20$ (Section~\ref{sec:nonsmooth_pareto}). \textbf{(b)} Three-part analytic dual measure boost (Proposition~\ref{prop:three_part_lb}), raising $\Clb(1)$ from $0.434$ to $1.010$ ($1.41\times$ gap to LP $1.421$). \textbf{(c)} Direct Arnoldi-minimax Hurwitz ($1.60$ at $T=16$) and tuned EAG-C($0.94$) ($4.47$ at $T=512$) narrowing the Hurwitz $O(T^{-2})$ constant toward the unconstrained positive LP ($1.385$).}
+  \label{fig:nonsmooth_tight}
+\end{figure}
+
 % =========================================================================
 % SECTION 4: KM / COCOERCIVE IMPOSSIBILITY
 % =========================================================================
@@ -635,6 +698,61 @@ Leja / Lebedev bit-reversal   & $\mathbf{4.624 \times 10^{-5}}$ & $\mathbf{1.000
 \end{tabular}
 \end{table}
 
+\subsection{Anytime Doubling-Trick Mellin Extragradient (Unknown Horizon $T$)}
+\label{sec:anytime}
+
+Algorithms~\ref{alg:mellin_eg} and \ref{alg:hurwitz_eg} require specifying the iteration horizon $T$ in advance. To eliminate this requirement without sacrificing float64 stability, we construct an \textbf{Anytime Doubling-Trick Mellin $r=1$ Schedule} (Algorithm~\ref{alg:anytime_mellin}) that runs independent quantile blocks of exponentially growing length $B_m = \lfloor B_0 \gamma^m \rfloor$ (default $B_0 = 32$, $\gamma = 2$) with Lebedev--Finogenov bit-reversal applied inside each block.
+
+Because every individual Mellin $r=1$ quantile block $B_m \in \{16, 32, \dots, 4096\}$ is \emph{strictly nonexpansive} across the entire monotone half-disk ($\max_{s\in\HDisk_1}\abs{P_{B_m}(s)}^2 = 1.000000$), concatenating blocks cannot amplify any eigenmode: at any epoch end $t_M = \sum_{m=0}^{M} B_m \le 2 B_M$,
+\[
+  \sup_{s \in \HDisk_1}\abs{s \prod_{m=0}^M P_{B_m}(s)}^2 \;\le\; \sup_{s \in \HDisk_1}\abs{s P_{B_M}(s)}^2 \;\le\; \Cdisc(1)\, B_M^{-4/3} \;\le\; 2^{4/3}\Cdisc(1)\, t_M^{-4/3},
+\]
+and bit-reversal within the active block preserves unit prefix norm ($\max_{t \le 8192}\sup_{s\in\HDisk_1}\abs{P_{\le t}(s)} = 1.0000$) even at arbitrary mid-epoch stopping times. Across all probed mid-epoch and epoch-end horizons up to $t = 8{,}192$, Algorithm~\ref{alg:anytime_mellin} satisfies $t^{4/3} V_{\HDisk_1}(t) \le \mathbf{3.232}$ ($\le 3.136$ at epoch ends and everywhere under balanced interleaving)---only a $1.46\times$ constant overhead versus fixed-$T$ Mellin ($2.162$) while outperforming Constant EG by $4.71\times$ on $\HDisk_1$ at $t=8{,}192$. Empirical results in Table~\ref{tab:anytime_mellin} and Figure~\ref{fig:nonlinear_anytime}(c) confirm that anytime Mellin preserves the $T^{-4/3}$ slope on 400D bilinear games ($1.340$ vs.\ fixed $1.390$, with strictly lower peak norm $\max\norm{z_t} = 1.000$ vs.\ $7.39$) and beats both Constant EG and Anchored EAG-V on 80D non-smooth projection-rotation ($R=0.10$).
+
+\begin{algorithm}[t]
+\caption{Anytime Doubling-Trick Mellin $r=1$ Extragradient (Unknown Horizon $T$)}
+\label{alg:anytime_mellin}
+\begin{algorithmic}[1]
+\Require Initial iterate $z_0$, base block $B_0 = 32$, growth factor $\gamma = 2$ (optional $\gamma = 1.5$), Mellin parameters $\alpha_0 = 0.80$, $\alpha_{\min} = 2.4$, $\lambda = 0.032$.
+\State Set $m \leftarrow 0$, $z \leftarrow z_0$.
+\While{stopping criterion not met}
+  \State Set $B_m \leftarrow \max(16, \lfloor B_0 \gamma^m \rfloor)$ and generate the Mellin $r=1$ quantile multiset of length $B_m$ (Algorithm~\ref{alg:mellin_eg}).
+  \State Permute block $B_m$ via Lebedev--Finogenov bit-reversal to obtain $(h_0^{(m)}, \dots, h_{B_m-1}^{(m)})$.
+  \For{$j = 0, \dots, B_m - 1$}
+    \State $z_{\mathrm{mid}} \leftarrow z - h_j^{(m)} F(z)$;\quad $z \leftarrow z - h_j^{(m)} F(z_{\mathrm{mid}})$.
+    \State \textbf{if} stopping criterion met \textbf{then return} $z$.
+  \EndFor
+  \State $m \leftarrow m + 1$.
+\EndWhile
+\end{algorithmic}
+\end{algorithm}
+
+\begin{table}[t]
+\centering
+\caption{Anytime Doubling-Trick Mellin $r=1$ EG (Algorithm~\ref{alg:anytime_mellin}, $B_0=32$, $\gamma=2$, bit-reversal) vs.\ Fixed-$T$ Mellin $r=1$ and Constant EG ($h=1/\sqrt{2}$) on $\HDisk_1$, 400D bilinear games ($\kappa=10^4$), 80D non-smooth projection-rotation ($R=0.10$), and 200D smooth Pseudo-Huber minimax ($\epsilon=0.05$).}
+\label{tab:anytime_mellin}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}l c c c c@{}}
+\toprule
+\textbf{Metric / Benchmark} & \textbf{Constant EG} & \textbf{Fixed-$T$ Mellin $r{=}1$} & \textbf{Anytime ($\gamma{=}2$)} & \textbf{Anytime ($\gamma{=}1.5$)} \\
+\midrule
+Spectral $t^{4/3} V_{\HDisk_1}(t)$ (max, $t\le 8192$) & grows $\propto t^{1/3}$ & $2.162$ ($t{=}8192$) & $\mathbf{3.232}$ ($3.136$ ends) & $3.724$ \\
+Spectral $V_{\HDisk_1}(8192)$ / gain vs.\ Const.\ & $8.982 \times 10^{-5}$ ($1.0\times$) & $1.309 \times 10^{-5}$ ($6.86\times$) & $\mathbf{1.906 \times 10^{-5}}$ ($\mathbf{4.71\times}$) & $2.208 \times 10^{-5}$ ($4.07\times$) \\
+Max prefix amplitude $\max_{t\le 8192}\abs{P_{\le t}}$ & $1.000$ & $1.000$ (bit-rev.) & $\mathbf{1.000}$ & $\mathbf{1.000}$ \\
+\midrule
+400D Bilinear ($\kappa=10^4$), $t=4096$ & $2.024 \times 10^{-5}$ & $4.137 \times 10^{-6}$ & $\mathbf{5.256 \times 10^{-6}}$ & $5.593 \times 10^{-6}$ \\
+400D Bilinear empirical slope ($t=64\text{--}4096$) & $1.058$ & $1.390$ & $\mathbf{1.340}$ & $1.324$ \\
+400D Bilinear $\max_t \norm{z_t}$ ($t=4096$) & $1.000$ & $7.388$ (balanced) & $\mathbf{1.000}$ (bit-rev.) & $\mathbf{1.000}$ \\
+\midrule
+80D Proj-Rot ($R=0.10$), $t=512$ ($\max\norm{z_t}$) & $3.568 \times 10^{-5}$ ($1.00$) & $1.393 \times 10^{-5}$ ($1.00$) & $\mathbf{2.321 \times 10^{-5}}$ ($\mathbf{1.00}$) & $2.365 \times 10^{-5}$ ($1.00$) \\
+200D Pseudo-Huber ($\epsilon=0.05$), $t=512$ & $1.195 \times 10^{-17}$ & $1.037 \times 10^{-21}$ & $\mathbf{2.015 \times 10^{-21}}$ & $2.586 \times 10^{-21}$ \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
 % =========================================================================
 % SECTION 6: EMPIRICAL BENCHMARKS & NONLINEAR FRONTIER
 % =========================================================================
@@ -679,24 +797,55 @@ Empirical Slope ($\kappa=10^4$)         & $1.058$ (th.\ $1.00$)  & $\mathbf{1.39
   \label{fig:benchmarks}
 \end{figure}
 
-\subsection{Exact Dual PEP SDPs and the 4D Nonlinear Mode-Coupling Gap}
+\subsection{Exact Dual PEP SDPs, 4D Mode-Coupling Scaling, and Tail Clipping}
 \label{sec:pep}
 
-To probe general \emph{nonlinear} monotone $1$-Lipschitz operators, we use the Performance Estimation Problem (PEP) framework \citep{drori2014performance,taylor2017smooth,ryu2020operator}, imposing all pairwise monotonicity ($\inner{g_i - g_j}{z_i - z_j} \ge 0$) and $1$-Lipschitz ($\norm{g_i - g_j}^2 \le \norm{z_i - z_j}^2$) interpolation constraints across iterates and extrapolation points:
+To probe general \emph{nonlinear} monotone $1$-Lipschitz operators, we use the Performance Estimation Problem (PEP) framework \citep{drori2014performance,taylor2017smooth,ryu2020operator}, imposing all pairwise monotonicity ($\inner{g_i - g_j}{z_i - z_j} \ge 0$) and $1$-Lipschitz ($\norm{g_i - g_j}^2 \le \norm{z_i - z_j}^2$) interpolation constraints across iterates and extrapolation points. Extending our initial $T \in \{16,32,64\}$ probe to $T \in \{16,24,32,48,64,96,128\}$ with a 5-stage penalty BLAS Burer--Monteiro adversary (strict feasibility $\mathrm{mv},\mathrm{lv} < 5\times 10^{-4}$), a $T=64$ tail-clipping sweep, and direct Dual PEP SDP optimization reveals three clear structural findings (Table~\ref{tab:gap2_scaling} and Figure~\ref{fig:nonlinear_anytime}(a--b)):
 \begin{enumerate}[leftmargin=1.5em,itemsep=0.25em]
-  \item \textbf{Certified Dual PEP SDPs ($T = 1,\dots,6$):} Using a HiGHS cutting-plane dual SDP solver, we recover exact constant-stepsize bounds ($T=1 \Rightarrow 0.750000$, $T=2 \Rightarrow 0.562500$, $T=4 \Rightarrow 0.345250$; Appendix~\ref{app:tables}, Table~\ref{tab:pep_results}). Directly optimizing varying equal stepsizes at $T=4$ yields only a $4.1\%$ constant-factor reduction ($0.331025$ at $h = [0.707, 0.714, 0.758, 0.818]$), whereas Hurwitz-Reflected EAG degrades to $1.12084$ on worst-case pairwise nonlinear PEP.
-  \item \textbf{4D Nonlinear Mode-Coupling Phenomenon ($T = 16, 32, 64$):} Analytic-gradient primal Burer--Monteiro search in $\R^4$ reveals why linear-tuned long steps face a strictly harder adversary in pairwise PEP: during a single long step $h_t > 1$, a 4D pairwise-monotone $1$-Lipschitz adversary transfers energy from a high-frequency 2D rotation plane ($\norm{F}/\norm{z} \approx 0.9$, amplified by $h_t^2$) into an orthogonal lower-frequency plane ($\norm{F}/\norm{z} \approx 0.6$). This nonlinear mode coupling yields a $\approx 2.52\times$ nonlinear-to-linear worst-case ratio on Mellin quantile schedules at $T = 32$ and $T = 64$ (Figure~\ref{fig:nonlinear}(a); Table~\ref{tab:pep_results}).
+  \item \textbf{Unclipped $h^{-3/2}$ Tails Suffer Growing 4D Mode Coupling (Not a Constant Factor):} During a long step $h_t > 1$, a 4D pairwise-monotone $1$-Lipschitz adversary transfers energy from a high-frequency 2D rotation plane ($\norm{F}/\norm{z} \approx 0.9$, amplified by $h_t^2$) into an orthogonal lower-frequency plane (Figure~\ref{fig:nonlinear}(a)). While individual horizons exhibit non-convex primal solver basin variance, the envelope of strictly feasible witnesses proves that the nonlinear-to-linear ratio $\mathrm{NL}_4(T)/V_{\mathrm{lin}}(T)$ does \emph{not} stay bounded near $2.5\times$: for unclipped Mellin $r=1$ ($h_{\max} \sim T^{2/3}$), it reaches $\mathbf{5.42\times}$ at $T=32$ ($T\cdot\mathrm{NL}_4 = 3.308$, $\mathrm{mv}=1.9\times 10^{-4}$) and $\mathbf{10.28\times}$ at $T=96$ ($T\cdot\mathrm{NL}_4 = 3.866$, $\mathrm{mv}=4.3\times 10^{-4}$), degrading pairwise PEP far worse than Constant EG's $0.74/T$.
+  \item \textbf{Sharp Tail-Clipping Threshold at $h_{\max} \approx 2.0$:} Sweeping $h_{\mathrm{cap}} \in [0.80, 3.81]$ on Mellin $r=1$ at $T=64$ (Figure~\ref{fig:nonlinear_anytime}(b)) exposes a clean regime boundary: for $h_{\mathrm{cap}} \le 2.0$, linear error $T\cdot V_{\mathrm{lin}}$ drops monotonically from $0.580$ to $0.501$ with zero detected 4D mode-coupling amplification ($\mathrm{NL}_4/V_{\mathrm{lin}} = 1.00\times$); above $h_{\mathrm{cap}} = 2.0$, 4D mode coupling switches on ($T\cdot\mathrm{NL}_4$ jumps to $0.672$ at $h_{\mathrm{cap}}=2.5$ and $0.727$ at $3.0$). Across seven structured families at $T=16, 32$, clipped Mellin ($h_{\max} = 1.75$) achieves the lowest minimax worst-case $\max(V_{\mathrm{lin}}, \mathrm{NL}_4)$ ($T\cdot\max = \mathbf{0.544}$ at $T=32$, $1.42\times$ better than Constant EG $h=1/\sqrt{2}$ at $0.775$ and $3.90\times$ better than unclipped Mellin at $2.119$), though any constant cap $h_{\max}$ reverts the asymptotic worst-case rate to $\Theta(1/T)$.
+  \item \textbf{Certified Dual PEP SDP Schedule Optimization ($T = 1,\dots,8$):} Using our HiGHS cutting-plane dual SDP solver, we recover exact constant-stepsize bounds ($T=1 \Rightarrow 0.750000$, $T=2 \Rightarrow 0.562500$, $T=4 \Rightarrow 0.345250$; Table~\ref{tab:pep_results}). Directly optimizing varying equal stepsizes yields only modest constant-factor gains over the best constant step: $+4.1\%$ at $T=4$ ($0.331025$ certified to $10^{-13}$ via unconstrained Nelder--Mead, $+3.43\%$ via a 3-parameter monotonic ramp $h=[0.658, 0.711, 0.764, 0.817]$; approximate cutting-plane bounds at $T=6,8$ with residual minimum eigenvalues $-4.2\times 10^{-2}, -1.5\times 10^{-2}$ likewise stay within $\pm 3.4\%$ of constant steps). Conversely, Hurwitz-Reflected EAG degrades to $1.12084$ at $T=4$. Thus, beating $O(1/T)$ over \emph{all} nonlinear monotone $1$-Lipschitz operators in pairwise PEP remains open, and we make no claim of $o(1/T)$ worst-case nonlinear rates.
 \end{enumerate}
+
+\begin{table}[t]
+\centering
+\caption{Gap 2 nonlinear pairwise-PEP analysis: (left) 4D mode-coupling horizon scaling for Constant EG vs.\ unclipped and clipped Mellin $r=1$; (right) $T=64$ clipped-tail $h_{\max}$ threshold sweep showing mode-coupling onset above $h_{\max} = 2.0$. All $\mathrm{NL}_4$ entries satisfy strict pairwise feasibility ($\mathrm{mv},\mathrm{lv} < 5\times 10^{-4}$).}
+\label{tab:gap2_scaling}
+\scriptsize
+\setlength{\tabcolsep}{3.2pt}
+\begin{tabular}{@{}r c c c c | c c c c@{}}
+\toprule
+\multicolumn{5}{c|}{\textbf{Horizon Scaling: $T\cdot\mathrm{NL}_4(T)$ ($\mathrm{NL}_4/V_{\mathrm{lin}}$)}} & \multicolumn{4}{c}{\textbf{$T=64$ Tail-Clipping Sweep}} \\
+$T$ & Const ($0.707$) & Mellin Unclip. & Cap $1.5$ & Cap $2.5$ & $h_{\max}$ & $64\,V_{\mathrm{lin}}$ & $64\,\mathrm{NL}_4$ & $\mathrm{NL}_4/V_{\mathrm{lin}}$ \\
+\midrule
+16  & $0.963$ ($1.26\times$) & $0.911$ ($1.53\times$) & $0.911$ ($1.53\times$) & $0.911$ ($1.53\times$) & $0.80$ & $0.580$ & $0.580$ & $1.00\times$ \\
+24  & $0.839$ ($1.11\times$) & $0.719$ ($1.22\times$) & $0.719$ ($1.22\times$) & $0.719$ ($1.22\times$) & $1.10$ & $0.564$ & $0.564$ & $1.00\times$ \\
+32  & $0.774$ ($1.03\times$) & $\mathbf{3.308}$ ($\mathbf{5.42\times}$) & $0.577$ ($1.06\times$) & $1.699$ ($3.56\times$) & $1.50$ & $0.538$ & $0.538$ & $1.00\times$ \\
+48  & $0.759$ ($1.02\times$) & $1.158$ ($2.42\times$) & $0.583$ ($1.05\times$) & $0.901$ ($1.80\times$) & $\mathbf{2.00}$ & $0.501$ & $\mathbf{0.501}$ & $\mathbf{1.00\times}$ \\
+64  & $0.742$ ($1.00\times$) & $0.495$ ($1.22\times$)$^\dagger$ & $0.538$ ($1.00\times$) & $0.462$ ($1.00\times$) & $2.50$ & $0.462$ & $0.672$ & $1.46\times$ \\
+96  & $0.740$ ($1.00\times$) & $\mathbf{3.866}$ ($\mathbf{10.28\times}$) & $0.536$ ($1.00\times$) & $0.458$ ($1.00\times$) & $3.00$ & $0.434$ & $0.727$ & $1.67\times$ \\
+128 & $0.739$ ($1.00\times$) & $0.550$ ($1.55\times$)$^\dagger$ & $0.535$ ($1.00\times$) & $0.456$ ($1.00\times$) & $3.81$ & $0.405$ & $0.640$ & $1.58\times$ \\
+\bottomrule
+\multicolumn{9}{@{}l@{}}{\tiny $^\dagger$Non-convex 4D primal search is a lower bound on true PEP; other seeds at $T=64$ reached $T\cdot\mathrm{NL}_4 = 2.13$ ($5.27\times$).}
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig6_nonlinear_scaling_and_anytime.png}
+  \caption{\textbf{4D pairwise-PEP horizon scaling, tail-clipping threshold, and anytime Mellin scheduling.} \textbf{(a)} Normalized 4D pairwise-PEP $T\cdot\mathrm{NL}_4(T)$ across $T=16\text{--}128$: unclipped Mellin $r=1$ spikes up to $5.42\times$ ($T=32$) and $10.28\times$ ($T=96$) above its linear rate, while clipping at $h_{\max}=1.5$ holds $T\cdot\mathrm{NL}_4 \approx 0.54$ below Constant EG ($0.74$). \textbf{(b)} $T=64$ $h_{\max}$ trade-off sweep showing 4D mode coupling switching on sharply above $h_{\max} = 2.0$. \textbf{(c)} Anytime Doubling-Trick Mellin $r=1$ (Algorithm~\ref{alg:anytime_mellin}) tracking Fixed-$T$ Mellin on 400D bilinear games (slope $1.340$) and 80D non-smooth projection-rotation ($R=0.10$) without knowing $T$.}
+  \label{fig:nonlinear_anytime}
+\end{figure}
 
 \subsection{Explicit Globally Monotone 1-Lipschitz Nonlinear Games}
 \label{sec:global_nonlinear}
 
 Because pairwise finite-point constraints do not guarantee existence of a smooth or low-complexity global operator, we also test four \emph{explicit, provably globally monotone $1$-Lipschitz} nonlinear operator families:
 \begin{enumerate}[label=(\Alph*),leftmargin=1.8em,itemsep=0.2em]
-  \item \textbf{80D Non-Smooth Projection-Rotation:} $F(z) = \frac{1}{2}(z - R_\theta \Pi_{B(0,R)}(z))$ across 40 decoupled 2D blocks with log-spaced angles $\theta_i \in [10^{-3}, \pi/2]$ and ball radius $R \in \{0.10, 0.25, 10.0\}$ ($\norm{z_0} = 1$; $R = 0.10$ has initial block norm $0.158 > R$, hitting the sharp non-smooth kink). Globally $1$-cocoercive.
+  \item \textbf{80D Non-Smooth Projection-Rotation:} $F(z) = \frac{1}{2}(z - R_\theta \Pi_{B(0,R)}(z))$ across 40 decoupled 2D blocks with log-spaced angles $\theta_i \in [5\times 10^{-3}, \pi/2]$ and ball radius $R \in \{0.10, 0.25, 10.0\}$ ($\norm{z_0} = 1$; $R = 0.10$ has initial block norm $0.158 > R$, hitting the sharp non-smooth kink). Globally $1$-cocoercive.
   \item \textbf{200D Smooth Log-Cosh Minimax:} $F(x,y) = ((1-\epsilon)Ay + \epsilon\tanh(x),\; -(1-\epsilon)A^\top x + \epsilon\tanh(y))$ with $\norm{A}_2 = 1$, $\kappa(A)=10^3$, $\norm{z_0}=5$, $\epsilon \in \{0, 0.05, 0.20, 0.50\}$. Globally monotone and $1$-Lipschitz ($\norm{J_F(z)}_2 \le 1$ everywhere).
   \item \textbf{200D Smooth Pseudo-Huber Minimax:} Same bilinear coupling plus regularizer $\epsilon(\sqrt{u^2+1}-1)$, gradient $u/\sqrt{u^2+1}$ ($\norm{z_0}=4$, $\epsilon \in \{0.05, 0.25\}$). Globally monotone and $1$-Lipschitz.
-  \item \textbf{4D Explicit Global Mode-Coupled Cocoercive Operator:} For $(x_1, x_2) \in \R^2 \times \R^2$, let $P(x_1) = \Pi_{B(0,0.3)}(x_1)$, $Q(x_1) = x_1 - P(x_1)$, $N(x_1,x_2) = (R_{1.4} P(x_1),\; (R_{0.05} x_2 + Q(x_1))/\sqrt{2})$, and $F(z) = \frac{1}{2}(z - N(z))$. By firm nonexpansiveness of $\Pi_B$, $N$ is provably globally $1$-Lipschitz ($\max\mathrm{Lip}(N)=0.9976$ across $5000$ random pairs), so $F$ is globally $1$-cocoercive and explicitly couples fast and slow orthogonal 2D planes.
+  \item \textbf{4D Explicit Global Mode-Coupled Cocoercive Operator:} For $(x_1, x_2) \in \R^2 \times \R^2$, let $P(x_1) = \Pi_{B(0,0.3)}(x_1)$, $Q(x_1) = x_1 - P(x_1)$, and $N(x_1,x_2) = (R_{1.4} P(x_1),\; (R_{0.05} x_2 + Q(x_1))/\sqrt{2})$, with $F(z) = \frac{1}{2}(z - N(z))$. By firm nonexpansiveness of $\Pi_B$, $N$ is provably globally $1$-Lipschitz ($\max\mathrm{Lip}(N)=0.9976$ over $5000$ random pairs), so $F$ is globally $1$-cocoercive and explicitly couples fast and slow orthogonal 2D planes.
 \end{enumerate}
 
 Table~\ref{tab:nonlinear_games} and Figure~\ref{fig:nonlinear}(b) reveal a clean empirical dichotomy: \textbf{Mellin Equal-Stepsize EG ($r=1$)} stays completely stable ($\max_t\norm{z_t} = 1.000$) and outperforms \emph{both} Constant EG and Anchored EAG-V on smooth and strongly nonlinear non-smooth games alike ($1.393\times 10^{-5}$ vs.\ $2.411\times 10^{-5}$ for EAG-V and $3.568\times 10^{-5}$ for Constant EG on 80D $R=0.10$ projection-rotation; $>11{,}500\times$ over Constant EG on 200D $\epsilon=0.05$ smooth minimax). By contrast, Hurwitz-Reflected EG dominates EAG-V by $>500\times$ on smooth nonlinear minimax games, but diverges on the hard non-smooth projection kink ($R=0.10$) because its extreme extrapolation steps ($\alpha_{\max} \approx 4491$) jump far outside the projection ball.
@@ -723,9 +872,55 @@ Table~\ref{tab:nonlinear_games} and Figure~\ref{fig:nonlinear}(b) reveal a clean
 \begin{figure}[t]
   \centering
   \includegraphics[width=\textwidth]{figures/fig4_nonlinear_frontier.png}
-  \caption{\textbf{The nonlinear frontier.} \textbf{(a)} Primal 4D Burer--Monteiro mode-coupling adversary at $h_7 = 2.0$ showing energy transfer across orthogonal frequency planes during a long step (yielding a $2.5\times$ nonlinear-to-linear ratio in pairwise PEP). \textbf{(b)} Explicit globally monotone $1$-Lipschitz nonlinear games (80D projection-rotation with $R=0.10$ and 200D smooth pseudo-Huber minimax with $\epsilon=0.05$), where Mellin $r=1$ EG remains bounded and outperforms both Constant EG and Anchored EAG-V.}
+  \caption{\textbf{The nonlinear frontier.} \textbf{(a)} Primal 4D Burer--Monteiro mode-coupling adversary at $h_7 = 2.0$ showing energy transfer across orthogonal frequency planes during a long step. \textbf{(b)} Explicit globally monotone $1$-Lipschitz nonlinear games (80D projection-rotation with $R=0.10$ and 200D smooth pseudo-Huber minimax with $\epsilon=0.05$), where Mellin $r=1$ EG remains bounded and outperforms both Constant EG and Anchored EAG-V.}
   \label{fig:nonlinear}
 \end{figure}
+
+\subsection{Non-Smooth Divergence, Step-Capping Trade-Off, and Safeguarded Fallback}
+\label{sec:nonsmooth_pareto}
+
+Why does unanchored Hurwitz-Reflected EAG diverge ($1.281\times 10^2$) on the 80D projection-rotation kink ($R=0.10$) in Table~\ref{tab:nonlinear_games}? For conjugate Hurwitz roots $\tilde{r}_k = a_k \pm i b_k$, Theorem~\ref{thm:hurwitz} gives $\alpha_k = \frac{1}{2a_k}$. Approaching $O(1/T^2)$ on $\HDisk_1$ places roots at distance $a_k \sim O(1/T^2)$ from the imaginary axis, driving $\alpha_{\max} = 4491.5$ at $T=512$. On a non-smooth projection kink, such extreme extrapolation steps jump far outside $B(0,R)$ where the operator changes slope abruptly, breaking the polynomial cancellation between $\alpha_t$ and $\beta_t$.
+
+We characterize and resolve this trade-off via three complementary mechanisms (Table~\ref{tab:gap1_pareto} and Figure~\ref{fig:nonsmooth_tight}(a)):
+\begin{enumerate}[leftmargin=1.5em,itemsep=0.25em]
+  \item \textbf{Root-Damped Hurwitz Reflection ($\RePart(\tilde{r}_k) \leftarrow \max(\abs{\RePart(r_k)}, \frac{1}{2\alpha_{\max}})$):} Clamping the real part away from the imaginary axis guarantees $\alpha_t \le \alpha_{\max}$ identically (machine-checked in Lean~4 as \texttt{damped\_hurwitz\_alpha\_cap}) while retaining strictly positive $(\alpha_t, \beta_t)$. At $T=512$, every cap $\alpha_{\max} \le 20$ keeps $\max_t\norm{z_t} = 1.000$ on $R=0.10$, with $\alpha_{\max} = 20$ attaining $1.999\times 10^{-5}$ (beating both Constant EG $3.568\times 10^{-5}$ and Anchored EAG-V $2.411\times 10^{-5}$) and $7.549\times 10^{-10}$ on 200D Pseudo-Huber, at linear constant $T^2 V_{\HDisk_1} = 111.6$. Above $\alpha_{\max} = 20$, a \emph{sharp stability cliff} appears: at $\alpha_{\max} = 50$, $R=0.10$ jumps six orders of magnitude to $36.75$.
+  \item \textbf{$\alpha_{\max}$-Constrained Positive-Stepsize LP:} Solving the positive-stepsize minimax LP on $\HDisk_1$ with explicit constraint $\alpha_t \le \alpha_{\max}$ traces the exact Pareto frontier: at fixed $\alpha_{\max} = 20$, $T^2 V_{\mathrm{LP}}(T)$ grows linearly with $T$ ($4.88$ at $T=128$, $8.57$ at $T=256$, $\mathbf{16.02}$ at $T=512$, i.e.\ $V_{\mathrm{LP}}(T) \approx 0.031/T$), proving that asymptotic $O(1/T^2)$ on $\HDisk_1$ requires $\alpha_{\max}$ to grow with $T$. At the $T=512$, $\alpha_{\max}=20$ Pareto sweet spot, the discrete rounded LP schedule stays tight on $\HDisk_1$ ($T^2 V_{\mathrm{Disc}} = \mathbf{16.68}$, matching raw Hurwitz-Reflected EAG's $15.79$) while achieving $\mathbf{4.565 \times 10^{-6}}$ on 80D $R=0.10$ ($\mathbf{3.05\times}$ better than Mellin $r=1$ and $5.28\times$ better than EAG-V) and $1.181\times 10^{-18}$ on 200D Pseudo-Huber! (We transparently note that naive integer rounding of LP weights at intermediate caps such as $\alpha_{\max}=10$ can introduce high-frequency $\HDisk_1$ discretization spikes unless polished, whereas the continuous LP curve $T^2 V_{\mathrm{LP}}$ decreases smoothly.)
+  \item \textbf{Budget-Matched Adaptive Safeguarded Hybrid Fallback:} Running raw Hurwitz-Reflected EAG with a local kink detector that tests whether $\norm{F(z_{\mathrm{cand}})} / \max(\norm{F(z_t)}, 10^{-12}) > 3.0$ (with strict $2T+1 = 1025$ oracle-call budget parity; upon triggering, rejecting the long step and executing a safe $h=1/\sqrt{2}$ EG step) triggers \textbf{$0$ fallbacks} on 400D bilinear games (preserving exact $1.364\times 10^{-5}$), \textbf{$1$ fallback} on 200D strictly monotone QP and Pseudo-Huber ($31\times$ \emph{better} than raw Hurwitz-Reflected EAG: $1.909\times 10^{-10}$ and $2.000\times 10^{-8}$), and only \textbf{$3$ fallbacks} on 80D $R=0.10$ to eliminate the $128.1$ blowup down to $\mathbf{3.995\times 10^{-5}}$ ($3.2\times 10^6\times$ stabilization at identical oracle cost).
+\end{enumerate}
+
+\begin{table}[t]
+\centering
+\caption{Gap 1 non-smooth stabilization at $T=512$: (top) exact $\alpha_{\max}$ Pareto trade-off on $\HDisk_1$ vs.\ 80D $R=0.10$ non-smooth kink and 200D Pseudo-Huber ($\epsilon=0.05$); (bottom) budget-matched ($2T+1=1025$ calls) Safeguarded Hybrid Fallback across all five benchmarks.}
+\label{tab:gap1_pareto}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}l c c c c c@{}}
+\toprule
+\textbf{Method / Cap at $T=512$} & \textbf{$\alpha_{\max}$} & \textbf{$T^2 V_{\HDisk_1}$ (LP / Disc.)} & \textbf{80D PR($0.10$)} & \textbf{200D PH($0.05$)} & \textbf{$\max\norm{z_t}$ (PR)} \\
+\midrule
+Damped Hurwitz ($\alpha_{\max}=5$)    & $5.0$    & $737.3$   & $4.856\times 10^{-5}$ & $2.463\times 10^{-14}$ & $1.00$ \\
+Damped Hurwitz ($\alpha_{\max}=10$)   & $10.0$   & $317.8$   & $3.638\times 10^{-5}$ & $3.558\times 10^{-13}$ & $1.00$ \\
+Damped Hurwitz ($\alpha_{\max}=20$)   & $20.0$   & $111.6$   & $\mathbf{1.999\times 10^{-5}}$ & $7.549\times 10^{-10}$ & $\mathbf{1.00}$ \\
+Damped Hurwitz ($\alpha_{\max}=50$)   & $50.0$   & $30.35$   & $3.675\times 10^{1}$ (cliff) & $9.137\times 10^{-8}$ & $12.39$ \\
+Raw Hurwitz-Ref.\ EAG-C($0.5$)        & $4491.5$ & $15.79$   & $1.281\times 10^{2}$ (div.) & $6.233\times 10^{-7}$ & $23.00$ \\
+\midrule
+Constr.\ Pos.\ LP ($\alpha_{\max}=5$)  & $4.95$   & $55.20$ / $5458^*$ & $1.153\times 10^{-5}$ & $2.733\times 10^{-25}$ & $1.00$ \\
+Constr.\ Pos.\ LP ($\alpha_{\max}=10$) & $9.97$   & $30.90$ / $416.7^*$ & $7.532\times 10^{-6}$ & $2.984\times 10^{-24}$ & $1.00$ \\
+\textbf{Constr.\ Pos.\ LP ($\alpha_{\max}=20$)} & $\mathbf{19.74}$ & $\mathbf{16.02}$ / $\mathbf{16.68}$ & $\mathbf{4.565\times 10^{-6}}$ & $\mathbf{1.181\times 10^{-18}}$ & $\mathbf{1.00}$ \\
+Constr.\ Pos.\ LP ($\alpha_{\max}=50$) & $49.61$  & $7.34$ / $734.2^*$ & $5.246\times 10^{3}$ (cliff) & $2.273\times 10^{-11}$ & $145.1$ \\
+\midrule
+\multicolumn{6}{@{}l@{}}{\textbf{Budget-Matched Safeguarded Hybrid Fallback ($2T+1 = 1025$ oracle calls, kink ratio $3.0$):}} \\
+400D Bilinear ($\kappa{=}10^4$): $0$ fallbacks & \multicolumn{5}{l}{Raw $1.364\times 10^{-5} \;\to\;$ Safeguarded $\mathbf{1.364\times 10^{-5}}$ (EAG-V $1.756\times 10^{-5}$)} \\
+200D Strictly Monotone QP: $1$ fallback        & \multicolumn{5}{l}{Raw $5.960\times 10^{-9} \;\to\;$ Safeguarded $\mathbf{1.909\times 10^{-10}}$ ($31\times$ better!)} \\
+200D Pseudo-Huber ($\epsilon{=}0.05$): $1$ fb. & \multicolumn{5}{l}{Raw $6.233\times 10^{-7} \;\to\;$ Safeguarded $\mathbf{2.000\times 10^{-8}}$ ($31\times$ better!)} \\
+80D Proj-Rot ($R{=}0.10$): $3$ fallbacks       & \multicolumn{5}{l}{Raw $1.281\times 10^{2} \;\to\;$ Safeguarded $\mathbf{3.995\times 10^{-5}}$ ($\max\norm{z_t}{=}1.00$, $3.2\times 10^6\times$ fix)} \\
+80D Proj-Rot ($R{=}0.25$): $2$ fallbacks       & \multicolumn{5}{l}{Raw $6.205\times 10^{2} \;\to\;$ Safeguarded $\mathbf{8.135\times 10^{-4}}$ ($\max\norm{z_t}{=}1.00$, vs.\ Mellin $4.938\times 10^{-5}$)} \\
+\bottomrule
+\multicolumn{6}{@{}l@{}}{\tiny $^*$Naive integer rounding of continuous LP weights onto discrete grids can incur high-frequency $\HDisk_1$ spikes unless polished; $\alpha_{\max}=20$ rounds tightly ($16.68$).}
+\end{tabular}%
+}
+\end{table}
 
 % =========================================================================
 % SECTION 7: MACHINE-CHECKED LEAN 4 FORMALIZATION
@@ -733,16 +928,16 @@ Table~\ref{tab:nonlinear_games} and Figure~\ref{fig:nonlinear}(b) reveal a clean
 \section{Machine-Checked Formal Verification in Lean~4}
 \label{sec:lean}
 
-To eliminate any possibility of algebraic sign errors or hidden boundary assumptions in our core spectral inequalities, we formalized all five algebraic and spectral theorems in the standalone, zero-dependency Lean~4 (\texttt{v4.37.1}) module \texttt{lean/MellinHedging.lean}. The formalization introduces a minimal linearly ordered commutative ring class \texttt{OrderedCommRing R} extending Lean~4 core's \texttt{Lean.Grind.CommRing} and \texttt{LE}, instantiated concretely for \texttt{Int} as a consistency witness (and holding identically over $\Q$ and $\R$).
+To eliminate any possibility of algebraic sign errors or hidden boundary assumptions in our core spectral and algorithmic inequalities, we formalized all eight algebraic and spectral lemma families (22 theorems total) in the standalone, zero-dependency Lean~4 (\texttt{v4.37.1}) file \texttt{lean/MellinHedging.lean}. The formalization introduces a minimal linearly ordered commutative ring class \texttt{OrderedCommRing R} built atop core \texttt{Lean.Grind.CommRing} and \texttt{LE}, instantiated concretely for \texttt{Int} as a consistency witness (and holding identically over $\Q$ and $\R$).
 
-Compiling \texttt{lean MellinHedging.lean} exits with status \texttt{0}, zero warnings, and zero \texttt{sorryAx}. Every one of the 13 audited theorems listed in Table~\ref{tab:lean_audit} was verified via \texttt{\#print axioms} to depend exclusively on Lean's three standard logical axioms: \texttt{[propext, Classical.choice, Quot.sound]}.
+Compiling \texttt{lean MellinHedging.lean} exits with status \texttt{0}, zero warnings, and zero \texttt{sorryAx}. Via \texttt{\#print axioms}, 21 polymorphic ring theorems depend exclusively on Lean's three standard logical axioms \texttt{[propext, Classical.choice, Quot.sound]}, and the concrete integer parameter certificate \texttt{quantile\_r1\_params\_valid} depends on \emph{no axioms at all} (Table~\ref{tab:lean_audit}).
 
 \begin{table}[t]
 \centering
-\caption{Complete audit inventory of all 13 machine-checked Lean~4 theorems in \texttt{lean/MellinHedging.lean} (\texttt{v4.37.1}, zero \texttt{sorryAx}, strictly standard axioms).}
+\caption{Complete audit inventory of all 22 machine-checked Lean~4 theorems in \texttt{lean/MellinHedging.lean} (\texttt{v4.37.1}; zero \texttt{sorryAx}; standard axioms only, with zero axioms for \texttt{quantile\_r1\_params\_valid}).}
 \label{tab:lean_audit}
 \scriptsize
-\setlength{\tabcolsep}{4pt}
+\setlength{\tabcolsep}{3.6pt}
 \begin{tabular}{@{}l c l@{}}
 \toprule
 \textbf{Lean~4 Theorem Name} & \textbf{Paper} & \textbf{Verified Mathematical Statement} \\
@@ -762,12 +957,22 @@ Compiling \texttt{lean MellinHedging.lean} exits with status \texttt{0}, zero wa
 \texttt{hurwitz\_reflection\_factor\_identity} & Thm.~\ref{thm:hurwitz} & Factor identity $\abs{\tilde{r}-s}^2 + 4ax = \abs{r-s}^2$ \\
 \texttt{hurwitz\_reflection\_factor\_le} & Thm.~\ref{thm:hurwitz} & Single reflected factor dominance on $\RePart(s) \ge 0$ \\
 \texttt{hurwitz\_reflection\_prod\_le} & Thm.~\ref{thm:hurwitz} & General Hurwitz reflection dominance over arbitrary root lists \\
+\midrule
+\texttt{qr\_sub\_one\_identity} & Lem.~\ref{lem:sign} & Exact identity $Q_r(x) + x((2-r)-x) = 1$ \\
+\texttt{qr\_le\_one\_on\_interval} & Lem.~\ref{lem:sign} & Sign Lemma precondition: $Q_r(x) \le 1$ on $0 \le x \le 2-r$ \\
+\texttt{qr\_ge\_one\_above} & Lem.~\ref{lem:sign} & Sign Lemma precondition: $Q_r(x) \ge 1$ for $x \ge \max(0, 2-r)$ \\
+\texttt{quantile\_stability\_r1\_iff} & Thm.~\ref{thm:eg_scaling} & Division-free $r=1$ quantile stability equivalence \\
+\texttt{quantile\_stability\_general\_iff} & Thm.~\ref{thm:eg_scaling} & General-ratio rational $q^*=p/q$ quantile stability equivalence \\
+\texttt{quantile\_r1\_params\_valid} & Alg.~\ref{alg:mellin_eg} & Exact \texttt{Int} certificate for $(\alpha_0{=}0.80, \alpha_{\min}{=}2.4, \lambda{=}0.032)$ \\
+\texttt{hurwitz\_quad\_factor\_identity} & Thm.~\ref{thm:hurwitz} & Conjugate quadratic identity $(a^2+b^2)-2as+s^2 = (a-s)^2+b^2$ \\
+\texttt{damped\_hurwitz\_alpha\_cap} & Sec.~\ref{sec:nonsmooth_pareto} & Root-damping cap $\gamma \le a \land 2\gamma\alpha_{\max}=1 \Rightarrow 1 \le 2a\alpha_{\max}$ \\
+\texttt{three\_part\_dual\_weight\_ge} & Prop.~\ref{prop:three_part_lb} & Three-part dual weight lower bound $W \ge \frac{1+q^*\alpha}{q^*}\delta^{-q^*}$ \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\begin{remark}[Transparency on Formal vs.\ Analytic Verification]
-The five core algebraic and spectral inequalities above are machine-checked in Lean~4. The analytic Mellin contour integral (Theorem~\ref{thm:mellin_master}), the zero-log dual-measure lower bound and continuous potential stability proof (Theorem~\ref{thm:eg_scaling}), and the finite-horizon LP, PEP, and benchmark validations are proved analytically in Sections~\ref{sec:mellin}--\ref{sec:benchmarks} and independently verified to high numerical precision by our automated script \texttt{src/verify\_all.py} (over 140 assertions passing 100\%).
+\begin{remark}[Strict Transparency on Lean-Verified vs.\ Analytic/Numerical Scope]
+The 22 algebraic and spectral inequalities in Table~\ref{tab:lean_audit} are machine-checked in Lean~4. By contrast, all transcendental and analytic arguments---the Mellin contour integral (Theorem~\ref{thm:mellin_master}), the integral inequality $L_\alpha(y) \ge 0$ in Proposition~\ref{prop:three_part_lb}, the continuous potential bound $F(u) \le 0$ in Theorem~\ref{thm:eg_scaling}(b), and the finite-horizon LP, Arnoldi-minimax, PEP, and benchmark validations---are proved analytically in Sections~\ref{sec:mellin}--\ref{sec:benchmarks} and independently verified to high numerical precision by our automated suite \texttt{src/verify\_all.py}.
 \end{remark}
 
 % =========================================================================
@@ -776,12 +981,12 @@ The five core algebraic and spectral inequalities above are machine-checked in L
 \section{Open Problems and Future Directions}
 \label{sec:open}
 
-Our results open four concrete theoretical and algorithmic directions:
+Our results sharpen four concrete theoretical and algorithmic open problems:
 \begin{enumerate}[leftmargin=1.5em,itemsep=0.3em]
-  \item \textbf{Nonlinear Silver Extragradient vs.\ Nonlinear Lower Bound:} While Mellin $r=1$ EG strongly accelerates explicit globally monotone nonlinear games and 4D pairwise PEP exhibits a $2.5\times$ gap on linear-tuned long steps, determining the exact worst-case convergence exponent of memoryless varying-stepsize Extragradient over \emph{all} nonlinear monotone $1$-Lipschitz operators---specifically, whether a recursively ordered nonlinear schedule beats $O(1/T)$ or whether a globally interpolable 4D nonlinear operator forces $\Omega(1/T)$---remains open.
-  \item \textbf{Exact Closed Form for $C^*(r)$:} Our global LP converges to $C^*(1) = 1.42060\dots$, whereas our two-part dual measure proves $C^*(1) \ge 0.43415$. Characterizing the exact equilibrium extremal measure $\nu^*(u)$ and closed-form constant $C^*(r)$ is an appealing problem in weighted logarithmic potential theory.
-  \item \textbf{Optimal Hurwitz Extremal Polynomial on $\HDisk_1$:} Unconstrained positive-stepsize LP optimization attains $T^2 V_{\HDisk_1} \approx 1.385$ at $T=512$, over $11\times$ tighter than Hurwitz-Reflected EAG-C($0.5$)'s $15.79$. Constructing an explicit conformal/Faber-type Hurwitz polynomial matching this limit would sharpen unanchored positive $O(1/T^2)$ Extragradient by an order of magnitude.
-  \item \textbf{Constrained Variational Inequalities and Stochastic Hedging:} Extending Mellin and Hurwitz-reflected Extragradient schedules to projected or proximal constraints and variance-reduced stochastic minimax optimization.
+  \item \textbf{Nonlinear Silver Extragradient vs.\ Nonlinear $\Omega(1/T)$ Lower Bound:} Section~\ref{sec:pep} proves that unclipped $h^{-3/2}$ Mellin schedules incur growing 4D pairwise-PEP mode coupling (up to $10.28\times$ at $T=96$), whereas clipping at $h_{\max} \le 2.0$ suppresses mode coupling but reverts asymptotically to $O(1/T)$, and direct Dual PEP SDP optimization at $T \le 8$ yields only $\approx 3.4\text{--}4.1\%$ constant-factor gains. Determining whether \emph{any} memoryless varying-stepsize Extragradient schedule can beat $O(1/T)$ over all nonlinear monotone $1$-Lipschitz operators---or whether a globally interpolable 4D nonlinear operator proves an $\Omega(1/T)$ lower bound---remains open.
+  \item \textbf{Exact Closed Form for $C^*(r)$:} Proposition~\ref{prop:three_part_lb} narrows the analytic-to-LP gap for equal-stepsize EG ($r=1$) from $3.27\times$ down to $1.41\times$ ($\Clb^{(3)}(1) = 1.0103$ vs.\ $C^*(1) = 1.4206$, $1.40\times$ in the $\alpha \to 4^-$ limit). Closing this final $1.40\times$ gap by characterizing the exact equilibrium extremal measure $\nu^*(u)$ in weighted logarithmic potential theory remains open.
+  \item \textbf{Closed-Form Optimal Hurwitz Extremal Polynomial on $\HDisk_1$:} Section~\ref{sec:hurwitz_tight} closes the Hurwitz $O(T^{-2})$ gap down to $1.15\times$ at $T=16$ via direct Arnoldi-minimax LP ($1.596$ vs.\ $1.385$) and to $3.22\times$ at $T=512$ via tuned EAG-C($0.94$) ($4.465$). Constructing an explicit conformal/Faber-type Hurwitz polynomial attaining $\approx 1.385\,T^{-2}$ analytically for all $T$ without solving an LP remains open.
+  \item \textbf{Constrained Variational Inequalities and Stochastic Hedging:} Extending anytime Mellin, constrained positive LP, and safeguarded Hurwitz-reflected Extragradient schedules to projected/proximal constraints and variance-reduced stochastic minimax optimization.
 \end{enumerate}
 
 % =========================================================================

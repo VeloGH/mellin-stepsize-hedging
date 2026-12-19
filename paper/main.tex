@@ -1084,7 +1084,7 @@ Primal $T=64$, Mellin Quantile & $0.00638$ & $0.00397$ & $0.01604$ & $\mathbf{2.
 
 All theoretical calculations, LP solves, PEP SDPs, empirical benchmarks, publication figures, and Lean~4 compilation checks are reproduced end-to-end by running:
 \begin{lstlisting}[style=leanstyle]
-python src/verify_all.py        # 140+ checks + Lean 4 compile & axiom audit
+python src/verify_all.py        # 201 checks + Lean 4 compile & axiom audit
 lean lean/MellinHedging.lean    # Standalone Lean 4 (v4.37.1) verification
 \end{lstlisting}
 
@@ -1107,6 +1107,6 @@ theorem hurwitz_reflection_prod_le {x y : R} (hx : (0 : R) <= x)
     {rs_orig rs_refl : List (R x R)} (href : HurwitzReflected rs_orig rs_refl) :
     polyNormSq x y rs_refl <= polyNormSq x y rs_orig
 \end{lstlisting}
-Running \texttt{\#print axioms} on all 13 theorems outputs exclusively \texttt{[propext, Classical.choice, Quot.sound]} with zero occurrences of \texttt{sorryAx}.
+Running \texttt{\#print axioms} on all 22 theorems outputs exclusively \texttt{[propext, Classical.choice, Quot.sound]} for the 21 polymorphic ring theorems and zero axioms for \texttt{quantile\_r1\_params\_valid}, with zero occurrences of \texttt{sorryAx}.
 
 \end{document}

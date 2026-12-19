@@ -2,7 +2,7 @@
 
 [![Paper PDF](https://img.shields.io/badge/Paper-PDF%20(25%20pages)-123466?style=flat-square)](paper/main.pdf)
 [![Lean 4](https://img.shields.io/badge/Lean%204-v4.37.1%20%7C%2022%20Theorems%20%7C%200%20sorry-14643c?style=flat-square)](lean/MellinHedging.lean)
-[![Verification](https://img.shields.io/badge/Verification-175%2B%20Checks%20Passing-2563eb?style=flat-square)](src/verify_all.py)
+[![Verification](https://img.shields.io/badge/Verification-201%20Checks%20Passing-2563eb?style=flat-square)](src/verify_all.py)
 [![License: MIT](https://img.shields.io/badge/License-MIT-gray?style=flat-square)](LICENSE)
 
 > **Paper:** [paper/main.pdf](paper/main.pdf) ([LaTeX source](paper/main.tex) | [BibTeX](paper/references.bib) | [Markdown monograph](paper/report.md))  
@@ -121,7 +121,7 @@ def mellin_eg_r1_schedule(T, L=1.0, h0=0.80, h_min=2.4, lam=0.032):
 # 1. Install Python dependencies
 pip install -r requirements.txt
 
-# 2. Run the full 140+ assertion verification suite (includes Lean 4 compile & axiom audit)
+# 2. Run the full 201-check verification suite (includes Lean 4 compile & axiom audit)
 python src/verify_all.py
 
 # 3. Verify Lean 4 formal proofs standalone (requires Lean 4 v4.37.1)
@@ -171,7 +171,7 @@ mellin-stepsize-hedging/
 │   ├── gap3_tight_bounds.py          # 3-part analytic dual LB, Arnoldi-minimax Hurwitz LP, tuned EAG-C(alpha)
 │   ├── gap4_anytime_mellin.py        # Anytime doubling-trick Mellin r=1 EG spectral & empirical benchmarks
 │   ├── make_figures.py               # Generates all 6 publication figures from results/*.json
-│   └── verify_all.py                 # Single-command end-to-end verification (175+ assertions + Lean audit)
+│   └── verify_all.py                 # Single-command end-to-end verification (201 assertions + Lean audit)
 ├── results/                          # Precomputed JSON outputs and 300-DPI figures
 ├── requirements.txt
 └── LICENSE

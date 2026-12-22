@@ -23,6 +23,7 @@ from unanchored_eg_t2 import (
     balanced_interleave_equal,
     eag_alphas_v,
     get_hurwitz_reflected_eag_schedule,
+    lebedev_bitrev_order,
 )
 
 RESULTS_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "results")
@@ -437,40 +438,30 @@ def run_explicit_global_nonlinear_tests():
     #       Take N(x1, x2) = (1/sqrt(2)) * ( R_{theta1}(x1 - Pi_B(x1)),  R_{theta2}(x2) + (x1 - Pi_B(x1)) )?
     #     Check Jacobian norm of N: on ||x1|| <= r, N(x1, x2) = (0, R_{theta2}(x2)/sqrt(2));
     #     on ||x1|| > r, ||dN|| <= 1! Let's verify exact global 1-Lipschitzness numerically on 10,000 random pairs!
-    print("\n  --- (C) Explicit Globally 1-Lipschitz 4D Mode-Coupling Operator (Global Monotone Test) ---")
-    c1, s1 = math.cos(1.4), math.sin(1.4)  # fast rotation
-    c2, s2 = math.cos(0.05), math.sin(0.05)  # slow rotation
+    print("\n  --- (C) Explicit Globally 1-Cocoercive 4D Permanently Mode-Coupled Operator ---")
+    c1, s1 = math.cos(1.4), math.sin(1.4)       # fast rotation plane
+    c2, s2 = math.cos(0.005), math.sin(0.005)   # slow rotation plane
     R1 = np.array([[c1, -s1], [s1, c1]])
     R2 = np.array([[c2, -s2], [s2, c2]])
-    # Globally 1-Lipschitz map N: R^4 -> R^4 using proximal decomposition:
-    # Let u = x1 - Pi_{B(0, r0)}(x1) (1-Lipschitz in x1, vanishes for ||x1||<=r0)
-    # Define N(x1, x2) = ( (1/sqrt(2)) R1 (x1 - u) + (1/2) R1 u,  (1/sqrt(2)) R2 x2 + (1/2) u )?
-    # Check ||N(z) - N(w)||^2 <= ||z - w||^2:
-    # Actually simplest exact 1-Lipschitz cross-coupling:
-    # Let P(x1) = Pi_{B(0, r0)}(x1), Q(x1) = x1 - P(x1). Both P and Q are firmly nonexpansive, and
-    # ||P(a)-P(b)||^2 + ||Q(a)-Q(b)||^2 <= ||a-b||^2!
-    # Map (P(x1), Q(x1), x2) -> (R1 P(x1), (1/sqrt(2))(R2 x2 + Q(x1))):
-    # Norm^2 diff <= ||P(a)-P(b)||^2 + (1/2)*2*(||x2-y2||^2 + ||Q(a)-Q(b)||^2) = ||P||^2 + ||Q||^2 + ||x2-y2||^2 <= ||z-w||^2!
-    # 100% PROVABLY GLOBALLY 1-LIPSCHITZ ON ALL OF R^4!!
-    # Hence F(z) = 0.5 * (z - N(z)) is 100% PROVABLY GLOBALLY 1-COCOERCIVE, MONOTONE, AND 1-LIPSCHITZ ON ALL OF R^4!!
-    r0 = 0.3
+    gam = 0.25
+    cg, sg = math.cos(gam), math.sin(gam)
+    O_gam = np.block([[cg * np.eye(2), sg * np.eye(2)], [-sg * np.eye(2), cg * np.eye(2)]])
+    # N(x1, x2) = O_gam @ (R1 tanh(x1), R2 x2) is EXACTLY globally 1-Lipschitz (composition of
+    # diagonal 1-Lipschitz block map and orthogonal matrix O_gam) and NEVER decouples near z* = 0!
+    # Hence F(z) = 0.5 * (z - N(z)) is globally 1-cocoercive (monotone & 1-Lipschitz) with F(0) = 0.
     def N_4d(z):
-        x1, x2 = z[:2], z[2:]
-        n1 = np.linalg.norm(x1)
-        P = x1 * min(1.0, r0 / max(n1, 1e-12))
-        Q = x1 - P
-        return np.concatenate([R1 @ P, (1.0 / math.sqrt(2.0)) * (R2 @ x2 + Q)])
+        return O_gam @ np.concatenate([R1 @ np.tanh(z[:2]), R2 @ z[2:]])
     def F_4d(z):
         return 0.5 * (z - N_4d(z))
 
-    # Numerically verify global 1-Lipschitzness of N_4d and monotonicity+1-Lipschitz of F_4d on 5000 pairs!
+    # Numerically verify global 1-Lipschitzness of N_4d and monotonicity+1-Lipschitz of F_4d on 10,000 pairs!
     rng_v = np.random.default_rng(99)
-    Z_a = rng_v.normal(0, 1.5, (5000, 4))
-    Z_b = rng_v.normal(0, 1.5, (5000, 4))
+    Z_a = rng_v.normal(0, 2.0, (10000, 4))
+    Z_b = rng_v.normal(0, 2.0, (10000, 4))
     max_N_lip = 0.0
     min_F_mono = 1e9
     max_F_lip = 0.0
-    for i in range(5000):
+    for i in range(10000):
         dz = Z_a[i] - Z_b[i]
         dn = N_4d(Z_a[i]) - N_4d(Z_b[i])
         df = F_4d(Z_a[i]) - F_4d(Z_b[i])
@@ -479,13 +470,13 @@ def run_explicit_global_nonlinear_tests():
             max_N_lip = max(max_N_lip, float(np.linalg.norm(dn) / nz))
             max_F_lip = max(max_F_lip, float(np.linalg.norm(df) / nz))
             min_F_mono = min(min_F_mono, float(np.dot(df, dz) / (nz * nz)))
-    print(f"    Verified 4D operator on 5000 random pairs: max Lip(N)={max_N_lip:.6f} <= 1, "
+    print(f"    Verified 4D sustained-coupling operator on 10,000 random pairs: max Lip(N)={max_N_lip:.6f} <= 1, "
           f"min mono(F)={min_F_mono:+.6f} >= 0, max Lip(F)={max_F_lip:.6f} <= 1")
 
-    z0_4d = np.array([0.28, 0.0, 0.0, 0.0])  # Starts inside fast-rotation ball ||x1|| <= 0.3!
+    z0_4d = np.array([3.5, 0.0, 3.5, 0.0])  # ||z0|| ~ 4.95: strong sustained tanh nonlinearity + permanent O_gam coupling
     rows_4d = []
     for T in [64, 128, 256, 512]:
-        hs_mellin = balanced_interleave_equal(build_discrete_quantile_r1(T))
+        hs_mellin = [p[0] for p in lebedev_bitrev_order([(h, h) for h in build_discrete_quantile_r1(T)])]
         ab_mellin = [(h, h) for h in hs_mellin]
         ab_const = [(1.0 / math.sqrt(2.0), 1.0 / math.sqrt(2.0))] * T
         ab_ref = get_hurwitz_reflected_eag_schedule(T, variant="EAG-C05", leja=True)

@@ -25,7 +25,7 @@
   citecolor=ForestGreen,
   urlcolor=NavyBlue,
   pdftitle={A Mellin-Transform Theory of Stepsize Hedging for Monotone Operators},
-  pdfauthor={Preprint}
+  pdfauthor={VeloGH}
 ]{hyperref}
 
 % Section formatting
@@ -117,8 +117,8 @@
   {\LARGE\bfseries A Mellin-Transform Theory of Stepsize Hedging:\\[0.2em]
   \large Exact Critical Exponents, Unanchored Acceleration of Extragradient,\\[0.12em]
   Hurwitz Spectral Reflection, and Impossibility Thresholds for Monotone Operators}\\[0.65em]
-  {\normalsize Technical Preprint \quad$\cdot$\quad Formal Algebraic/Spectral Proofs Machine-Checked in Lean~4 (\texttt{v4.37.1})}\\[0.25em]
-  {\small\color{black!65} December 2026}\\[0.55em]
+  {\normalsize VeloGH \quad$\cdot$\quad Formal Algebraic/Spectral Cores Machine-Checked in Lean~4 (\texttt{v4.37.1})}\\[0.25em]
+  {\small\color{black!65} December 2026 \quad$\cdot$\quad Code \& Lean~4: \url{https://github.com/VeloGH/mellin-stepsize-hedging}}\\[0.55em]
   {\color{RuleGray}\rule{\textwidth}{0.6pt}}
 \end{center}
 
@@ -129,17 +129,17 @@
 % =========================================================================
 \begin{abstract}
 \setlength{\abovedisplayskip}{4pt}\setlength{\belowdisplayskip}{4pt}
-\noindent Stepsize hedging---accelerating memoryless first-order iterations via time-varying, non-monotonic stepsize schedules---transformed convex optimization through the Silver Stepsize Schedule \citep{altschuler2023silver1,altschuler2023silver2}. Yet the principles governing \emph{when} hedging works, \emph{what exact exponent} it achieves, and \emph{whether it extends beyond symmetric gradients} to monotone operators, variational inequalities (VIs), minimax games, and fixed-point iterations have remained open. We develop a \textbf{Mellin-Transform Theory of Stepsize Hedging} with matching bounds, machine-checked Lean~4 proofs, and new memoryless algorithms:
+\noindent Stepsize hedging---accelerating memoryless first-order iterations via time-varying, non-monotonic stepsize schedules---transformed convex optimization through the Silver Stepsize Schedule \citep{altschuler2023silver1,altschuler2023silver2}, and was recently extended to unconstrained biaffine min-max games via power-law Extragradient schedules achieving $O(T^{-4/3+2\varepsilon})$ (equal steps) and $O(T^{-2+2\varepsilon})$ (unequal steps) squared-norm rates \citep{wu2026powerlaw}. Yet a unified spectral theory predicting \emph{when} hedging works, \emph{what exact zero-log exponent} it achieves across general polynomial iterations and linear monotone operators, and \emph{where it fails} has remained incomplete. We develop a \textbf{Mellin-Transform Theory of Stepsize Hedging} with exact zero-log bounds, machine-checked Lean~4 algebraic/spectral cores, and new memoryless algorithms:
 \begin{enumerate}[leftmargin=1.25em,itemsep=0.08em,topsep=0.15em]
-  \item \textbf{Universal Mellin Master Theorem (Theorem~\ref{thm:mellin_master}):} For any memoryless iteration $z_{t+1} = P(h_t A) z_t$ ($P(0)=1$, $h_t > 0$) with squared spectral factor $Q(x) = \abs{P(i\sqrt{x})}^2 = \prod_{k=1}^d (1 - x/z_k)$ vanishing to order $m$ at $x=0$, the minimax rate over $(h_0,\dots,h_{T-1}) \in \R_{>0}^T$ is $\Theta(T^{-1/q^*(Q)})$, where $q^*(Q) \in (0,m)$ is the unique zero of
+  \item \textbf{Universal Mellin Master Theorem (Theorem~\ref{thm:mellin_master}):} For any real polynomial factor $Q(x) = \prod_{k=1}^d (1 - x/z_k)$ with $Q(0)=1$ and $1 - Q(x)$ (equivalently $\log\abs{Q(x)}$) vanishing to order $m \ge 1$ at $x=0$, its Mellin characteristic integral admits the exact closed form
   \[
-    \Phi_Q(q) := \int_0^\infty \log\abs{Q(x)}\, x^{-1-q}\, dx = \frac{\pi}{q\sin(\pi q)} \sum_{k=1}^d \abs{z_k}^{-q}\cos\!\big((\pi - \abs{\argp z_k}) q\big) = 0.
+    \Phi_Q(q) := \int_0^\infty \log\abs{Q(x)}\, x^{-1-q}\, dx = \frac{\pi}{q\sin(\pi q)} \sum_{k=1}^d \abs{z_k}^{-q}\cos\!\big((\pi - \abs{\argp z_k}) q\big).
   \]
-  This unifies Chebyshev GD ($q^* = \frac{1}{2} \Rightarrow T^{-2}$), fixed-ratio EG, 3-stage EG ($q^* = \frac{2}{3} \Rightarrow T^{-3/2}$, $87.3\times$ gain at $T=4096$), and classical RK3/RK4 (both $\Theta(T^{-2/3})$, an $11.3\times$ gain for RK4).
-  \item \textbf{Fixed-Ratio Extragradient Scaling Law (Theorem~\ref{thm:eg_scaling} \& Proposition~\ref{prop:three_part_lb}):} For Extragradient ($\beta_t = r\alpha_t$, $r \in (0,2)$) on the monotone $L$-Lipschitz half-disk $\HDisk_L = \{s \in \C : \RePart(s) \ge 0,\; \abs{s} \le L\}$, the minimax rate is $\Theta(T^{-p^*(r)})$ with $p^*(r) = 2 - \frac{4}{\pi}\arcsin(\sqrt{r}/2)$. Equal-stepsize EG ($r=1$) breaks the 50-year $O(1/T)$ barrier to exact $\Theta(T^{-4/3})$ (and $\Theta(\kappa^{3/2}\log(1/\epsilon))$ on bilinear games, $19.65\times$ faster at $\kappa=2000$), with a tightened three-part analytic zero-log lower bound $1.0103\,T^{-4/3}$ (narrowing the gap to the LP optimum $1.4206\,T^{-4/3}$ from $3.27\times$ down to $1.41\times$, and $1.40\times$ in the endpoint limit) and a 3-line discrete quantile schedule attaining $\le 2.19\,T^{-4/3}$ uniformly through $T=32{,}768$; at $r=2$ (Heun RK2), $p^*(2)=1$.
-  \item \textbf{Hurwitz Spectral Reflection (Theorem~\ref{thm:hurwitz}):} Reflecting left-half-plane roots $r_k \mapsto -\bar{r}_k$ of any real polynomial $P(s)$ ($P(0)=1$) yields strictly positive unanchored EG steps ($\alpha_t, \beta_t > 0$) with $\abs{\widetilde{P}(s)} \le \abs{P(s)}$ on $\RePart(s) \ge 0$. Applied to Yoon--Ryu's EAG \citep{yoon2021accelerated}, this gives zero-memory $O(1/T^2)$ EG ($T^2 V_{\HDisk_1} \le 15.79$, tightened to $4.47$ at $T=512$ via tuned EAG-C($0.94$) and to $1.60$ at $T=16$ via direct Arnoldi-minimax Hurwitz polynomials, vs.\ unconstrained positive LP $1.385$) beating Anchored EAG-V by $3{,}343\times$ on 200D strictly monotone QPs.
-  \item \textbf{KM / Cocoercive Impossibility (Theorem~\ref{thm:km_impossibility}):} For Krasnosel'skii--Mann iteration $x_{t+1} = (1-\alpha_t)x_t + \alpha_t T x_t$ on nonexpansive $T$ (ADMM, Douglas--Rachford, PDHG), no real sequence $(\alpha_t) \in \R^T$ beats $\alpha_t \equiv \frac{1}{2}$, proving that symmetry of $\nabla f$ is strictly necessary for hedging.
-  \item \textbf{Stability, Anytime Scheduling, Non-Smooth Stabilization, \& Nonlinear Frontier:} We resolve a $10^{45}$ floating-point suffix instability via bit-reversal ordering, design an \emph{anytime doubling-trick} Mellin $r=1$ schedule ($t^{4/3}V_{\HDisk_1} \le 3.23$, $\max\norm{z_t}=1.00$ without knowing $T$), characterize the sharp non-smooth $\alpha_{\max} \approx 20$ stability cliff (resolved via constrained positive LP and budget-matched safeguarded fallback), and show that unclipped $h^{-3/2}$ tails incur growing 4D pairwise-PEP mode coupling (up to $10.28\times$ at $T=96$) unless clipped near $h_{\max} \le 2.0$. All core algebraic and spectral inequalities (22 theorems) are machine-checked in Lean~4 (\texttt{v4.37.1}) with zero \texttt{sorry}.
+  Whenever $Q$ ($d \ge 2$) crosses $1$ once on $(0,\infty)$, $\Phi_Q$ has a unique simple zero $q^*(Q) \in (0,m)$ yielding a matching $\Omega(T^{-1/q^*(Q)})$ lower bound (even with positive real roots) and a matching constructive $O(T^{-1/q^*(Q)})$ upper bound when $Q > 0$ on $\R_{\ge 0}$. This unifies Chebyshev GD ($q^* = \frac{1}{2} \Rightarrow T^{-2}$), fixed-ratio EG, 3-stage EG ($q^* = \frac{2}{3} \Rightarrow T^{-3/2}$, $87.3\times$ gain at $T=4096$), and classical RK3/RK4 (both symbolically proved to satisfy $q^* = \frac{3}{2} \Rightarrow \Theta(T^{-2/3})$ via Newton's power-sum identity, an $11.3\times$ gain for RK4).
+  \item \textbf{Fixed-Ratio Extragradient Scaling Law (Theorem~\ref{thm:eg_scaling} \& Proposition~\ref{prop:three_part_lb}):} For Extragradient ($\beta_t = r\alpha_t$, $r \in (0,2)$) on all linear monotone $L$-Lipschitz operators (exact on normal operators via $\HDisk_L = \{s \in \C : \RePart(s) \ge 0,\; \abs{s} \le L\}$, and extending to all \emph{non-normal} operators including general convex-concave QPs up to $3+2\sqrt{2}$ via Crouzeix--Palencia \citep{crouzeix2017numerical}), the zero-log minimax rate is $\Theta(T^{-p^*(r)})$ with $p^*(r) = 2 - \frac{4}{\pi}\arcsin(\frac{1}{2}\sqrt{r})$. Equal-stepsize EG ($r=1$) removes the $+\varepsilon$ to exact zero-log $\Theta(T^{-4/3})$ (and $\Theta(\kappa^{3/2}\log(1/\epsilon))$ vs.\ exact $(1+o(1))\kappa^2\log(1/\epsilon)$ squared-norm complexity on bilinear games, $19.50\times$ faster at $\kappa=2000$), with a tightened three-part analytic zero-log lower bound $1.0103\,T^{-4/3}$ ($1.41\times$ from the LP optimum $1.4206\,T^{-4/3}$) and a 3-line discrete quantile schedule attaining $\le 2.19\,T^{-4/3}$ uniformly through $T=32{,}768$ (with explicit circular-arc stability certification for $r < 1$); at $r=2$ (Heun RK2), $\lim_{r\to 2^-} p^*(r)=1$ while the actual skew-symmetric rate jumps discontinuously to $\Theta(1)$.
+  \item \textbf{Hurwitz Spectral Reflection (Theorem~\ref{thm:hurwitz}):} Reflecting left-half-plane roots $r_k \mapsto -\bar{r}_k$ of any real polynomial $P(s)$ ($P(0)=1$, $\RePart(r_k)\ne 0$) yields strictly positive unanchored EG steps ($\alpha_t, \beta_t > 0$) with $\abs{\widetilde{P}(s)} \le \abs{P(s)}$ on $\RePart(s) \ge 0$. Applied to Yoon--Ryu's EAG \citep{yoon2021accelerated}, this gives zero-memory, zero-log $O(1/T^2)$ EG across all linear monotone operators ($T^2 V_{\HDisk_1} \le 15.79$, tightened to $4.47$ at $T=512$ via tuned EAG-C($0.94$) and to $1.60$ at $T=16$ via direct Arnoldi-minimax reflection, vs.\ unconstrained positive LP $1.385$), removing anchor drag to beat EAG-V by $3{,}343\times$ on 200D strictly monotone QPs (where Constant EG and Mellin $r=1$ remain faster due to Hurwitz's large $\alpha_{\max}$).
+  \item \textbf{KM / Cocoercive Impossibility (Theorem~\ref{thm:km_impossibility}):} For Krasnosel'skii--Mann iteration $x_{t+1} = (1-\alpha_t)x_t + \alpha_t \mathcal{T} x_t$ on a fixed nonexpansive operator $\mathcal{T}$ (relaxation schedules for ADMM, Douglas--Rachford, PDHG), no real sequence $(\alpha_t) \in \R^T$ beats $\alpha_t \equiv \frac{1}{2}$ (matching \citet{gu2020tight} over all linear and nonlinear nonexpansive maps in Hilbert space), proving that symmetry of $\nabla f$ is strictly necessary for single-step hedging.
+  \item \textbf{Stability, Anytime Scheduling, Non-Smooth Stabilization, \& Nonlinear Frontier:} We resolve a $10^{45}$ floating-point suffix instability via bit-reversal ordering, design an \emph{anytime doubling-trick} Mellin $r=1$ schedule ($t^{4/3}V_{\HDisk_1} \le 3.23$, $\max\norm{z_t}=1.00$ without knowing $T$), characterize the sharp non-smooth $\alpha_{\max} \approx 20$ stability cliff (resolved via constrained positive LP and safeguarded fallback), and show that unclipped $h^{-3/2}$ tails incur growing 4D pairwise-PEP mode coupling (up to $10.28\times$ at $T=96$) unless clipped near $h_{\max} \le 2.0$. All nine core algebraic and spectral lemma families (24 theorems) are machine-checked in Lean~4 (\texttt{v4.37.1}) with zero \texttt{sorry}.
 \end{enumerate}
 
 \smallskip
@@ -159,58 +159,66 @@ For nearly half a century since Korpelevich's Extragradient (EG) method \citep{k
   z_{t+1/2} = z_t - \alpha_t F(z_t), \qquad z_{t+1} = z_t - \beta_t F(z_{t+1/2}),
   \label{eq:eg_update}
 \end{equation}
-it has been established that constant-stepsize unanchored EG achieves last-iterate squared operator norm $\norm{F(z_T)}^2 = \Theta(L^2 \norm{z_0 - z^*}^2 / T)$ \citep{gorbunov2022extragradient,cai2022tight}, matching the ergodic rate of mirror-prox \citep{nemirovski2004prox}. Meanwhile, the optimal first-order lower bound for smooth monotone VIs is $\Omega(L^2 \norm{z_0 - z^*}^2 / T^2)$ \citep{ouyang2021lower,yoon2021accelerated}, previously attained only through \emph{anchoring}---such as Halpern iteration \citep{lieder2021convergence,kim2021accelerated} and Extra Anchored Gradient (EAG) \citep{yoon2021accelerated}---which stores the initial iterate $z_0$ and pulls every subsequent iterate back toward it. In parallel, for smooth convex minimization ($F = \nabla f$), \citet{altschuler2023silver1,altschuler2023silver2} and \citet{grimmer2024provably} demonstrated that simply varying the stepsizes of memoryless Gradient Descent (the Silver Stepsize Schedule) accelerates worst-case convergence from $O(T^{-1})$ to $O(T^{-\log_2(1+\sqrt{2})}) \approx O(T^{-1.2716})$, and \citet{shugart2025negative} showed that negative stepsizes can stabilize Gradient-Descent-Ascent.
+it has been established that constant-stepsize unanchored EG achieves last-iterate squared operator norm $\norm{F(z_T)}^2 = \Theta(L^2 \norm{z_0 - z^*}^2 / T)$ \citep{gorbunov2022extragradient,cai2022tight}, matching the ergodic rate of mirror-prox \citep{nemirovski2004prox}. Meanwhile, the optimal first-order lower bound for smooth monotone VIs is $\Omega(L^2 \norm{z_0 - z^*}^2 / T^2)$ \citep{ouyang2021lower,yoon2021accelerated}, classically attained through \emph{anchoring}---such as Halpern iteration \citep{lieder2021convergence,kim2021accelerated,park2022exact}, Extra Anchored Gradient (EAG) \citep{yoon2021accelerated}, and Fast Extragradient (FEG) \citep{lee2021fast}---or via anchor-free momentum/H-duality methods with one-step memory such as Dual-OHM and Dual-FEG \citep{yoon2024optimal}. In parallel, for smooth convex minimization ($F = \nabla f$), \citet{altschuler2023silver1,altschuler2023silver2} and \citet{grimmer2024provably} demonstrated that simply varying the stepsizes of memoryless Gradient Descent (the Silver Stepsize Schedule) accelerates worst-case convergence from $O(T^{-1})$ to $O(T^{-\log_2(1+\sqrt{2})}) \approx O(T^{-1.2716})$, and \citet{shugart2025negative} showed that negative stepsizes can stabilize Gradient-Descent-Ascent. Very recently, \citet{wu2026powerlaw} extended dynamic power-law stepsizes to Extragradient on unconstrained biaffine min-max games, obtaining $O(T^{-2/3+\varepsilon})$ in gradient norm ($O(T^{-4/3+2\varepsilon})$ squared) for equal stepsizes (with a near-matching lower bound) and $O(T^{-1+\varepsilon})$ in norm ($O(T^{-2+2\varepsilon})$ squared) for unequal stepsizes.
 
-This paper resolves four fundamental questions about stepsize hedging beyond symmetric gradients:
+Building on and significantly sharpening this line of work, our paper develops a general spectral theory of memoryless stepsize hedging and resolves four fundamental questions:
 \begin{enumerate}[leftmargin=1.5em,itemsep=0.25em]
-  \item \emph{Does single-step hedging extend from symmetric gradients $\nabla f$ to general cocoercive or nonexpansive fixed-point operators (Krasnosel'skii--Mann iteration)?} \textbf{No:} it is mathematically impossible even by a constant factor over arbitrary real stepsizes (Theorem~\ref{thm:km_impossibility}).
-  \item \emph{Does stepsize hedging accelerate memoryless Extragradient on monotone $L$-Lipschitz operators?} \textbf{Yes:} on the full linear normal monotone half-disk $\HDisk_L$, equal-stepsize EG ($r=1$) breaks $O(1/T)$ to exact $\Theta(T^{-4/3})$, fixed-ratio EG achieves exact $\Theta(T^{-p^*(r)})$ (Theorem~\ref{thm:eg_scaling}), and strictly positive unequal stepsizes $(\alpha_t, \beta_t > 0)$ achieve full optimal $\Theta(T^{-2})$ without anchoring via Hurwitz Spectral Reflection (Theorem~\ref{thm:hurwitz}).
-  \item \emph{What single principle predicts the exact minimax hedging exponent across all memoryless explicit polynomial operator iterations (GD, KM, EG, multi-stage EG, RK3, RK4)?} \textbf{The unique zero of the Mellin characteristic integral} $\Phi_Q(q) = \int_0^\infty \log\abs{Q(x)} x^{-1-q}\, dx = 0$ (Theorem~\ref{thm:mellin_master}).
-  \item \emph{What happens in finite-precision arithmetic and for nonlinear monotone operators?} We uncover a suffix-amplification instability eliminated by Lebedev--Finogenov bit-reversal ordering (Section~\ref{sec:stability}), and map the nonlinear boundary via exact dual PEP SDPs, 4D mode-coupling analysis, and explicit global nonlinear games (Section~\ref{sec:benchmarks}).
+  \item \emph{Does single-step hedging extend from symmetric gradients $\nabla f$ to general cocoercive or nonexpansive fixed-point operators (Krasnosel'skii--Mann iteration)?} \textbf{No:} it is mathematically impossible even by a constant factor over arbitrary real stepsizes (Theorem~\ref{thm:km_impossibility}, matching the nonlinear Hilbert-space upper bound of \citet{gu2020tight}).
+  \item \emph{Can we remove the $+\varepsilon$ exponents of \citet{wu2026powerlaw} and extend dynamic Extragradient beyond biaffine games to all linear monotone $L$-Lipschitz operators (including non-normal convex-concave QPs)?} \textbf{Yes:} on the full monotone half-disk $\HDisk_L$ (and hence on all normal \emph{and} non-normal linear monotone operators via Crouzeix--Palencia \citep{crouzeix2017numerical}), equal-stepsize EG ($r=1$) achieves exact zero-log $\Theta(T^{-4/3})$, fixed-ratio EG achieves exact zero-log $\Theta(T^{-p^*(r)})$ across all $r \in (0,2)$ (Theorem~\ref{thm:eg_scaling}), and strictly positive unequal stepsizes $(\alpha_t, \beta_t > 0)$ achieve exact zero-log $\Theta(T^{-2})$ without anchoring or momentum via Hurwitz Spectral Reflection (Theorem~\ref{thm:hurwitz}).
+  \item \emph{What single principle predicts the exact minimax hedging exponent across general memoryless explicit polynomial operator iterations (GD, KM, EG, multi-stage EG, RK3, RK4)?} \textbf{The unique zero of the Mellin characteristic integral} $\Phi_Q(q) = \int_0^\infty \log\abs{Q(x)} x^{-1-q}\, dx = 0$ (Theorem~\ref{thm:mellin_master}).
+  \item \emph{What happens in finite-precision arithmetic, under unknown horizons, and for nonlinear monotone operators?} We uncover a suffix-amplification instability eliminated by Lebedev--Finogenov bit-reversal ordering, design an anytime doubling-trick schedule (Section~\ref{sec:stability}), and map the nonlinear boundary via exact certified dual PEP SDPs, 4D mode-coupling analysis, and explicit global nonlinear games (Section~\ref{sec:benchmarks}).
 \end{enumerate}
 
 \paragraph{Explicit Scope Statement.}
-To maintain complete mathematical precision, we distinguish three regimes throughout the paper: (i) Theorems~\ref{thm:mellin_master}, \ref{thm:eg_scaling}, and \ref{thm:hurwitz} (and Proposition~\ref{prop:three_part_lb}) hold rigorously for the entire class of normal linear monotone $L$-Lipschitz operators (spectral domain $\HDisk_L$, encompassing zero-sum bilinear matrix games, convex-concave QPs, and linear saddle-point PDEs); (ii) Theorem~\ref{thm:km_impossibility} holds for \emph{all} nonexpansive (and $\frac{1}{L}$-cocoercive) operators, linear or nonlinear, since its lower bound is witnessed by 2D orthogonal rotations; and (iii) for general \emph{nonlinear} monotone $L$-Lipschitz operators, Section~\ref{sec:benchmarks} establishes both a growing 4D pairwise-PEP mode-coupling gap on unclipped long steps (reaching $5.42\times$ at $T=32$ and $10.28\times$ at $T=96$, mitigated by clipping $h_{\max} \le 2.0$ at the cost of reverting to $O(1/T)$ worst-case PEP) and strong empirical acceleration of both fixed-$T$ and anytime Mellin $r=1$ EG on explicit globally monotone nonlinear games, as well as exact non-smooth stabilization rules for Hurwitz-Reflected EG. Furthermore, all eight core algebraic and spectral lemma families (22 theorems total) are formally machine-checked in Lean~4 (\texttt{v4.37.1}) with zero \texttt{sorry} and zero custom axioms (Section~\ref{sec:lean}).
+To maintain complete mathematical precision, we distinguish three regimes throughout the paper: (i) Theorems~\ref{thm:mellin_master}, \ref{thm:eg_scaling}, and \ref{thm:hurwitz} (and Proposition~\ref{prop:three_part_lb}) hold with exact spectral constant $1$ on normal linear monotone $L$-Lipschitz operators (such as zero-sum bilinear games and skew-symmetric operators), and extend rigorously to \emph{all} non-normal linear monotone $L$-Lipschitz operators---including general convex-concave QPs $M = \begin{psmallmatrix} P & A \\ -A^\top & Q \end{psmallmatrix}$ (which are non-normal whenever $PA \ne AQ$) and linear saddle-point PDEs---up to the universal Crouzeix--Palencia factor $(1+\sqrt{2})^2 = 3+2\sqrt{2} \approx 5.83$ \citep{crouzeix2017numerical} (Section~\ref{sec:prelim}); (ii) Theorem~\ref{thm:km_impossibility} holds for \emph{all} nonexpansive (and $\frac{1}{L}$-cocoercive) operators in Hilbert space, linear or nonlinear, since our lower bound is witnessed by 2D orthogonal rotations and matches the global nonlinear upper bound of \citet{gu2020tight} at $\alpha_t \equiv \frac{1}{2}$; and (iii) for general \emph{nonlinear} monotone $L$-Lipschitz operators, Section~\ref{sec:benchmarks} establishes both a growing 4D pairwise-PEP mode-coupling gap on unclipped long steps (reaching $5.42\times$ at $T=32$ and $10.28\times$ at $T=96$, mitigated by clipping $h_{\max} \le 2.0$ at the cost of reverting to $O(1/T)$ worst-case PEP) and empirical acceleration of both fixed-$T$ and anytime Mellin $r=1$ EG on explicit globally monotone nonlinear games, as well as non-smooth stabilization rules for Hurwitz-Reflected EG. Furthermore, all nine core algebraic and spectral lemma families (24 theorems total) are formally machine-checked in Lean~4 (\texttt{v4.37.1}) with zero \texttt{sorry} and zero custom axioms (Section~\ref{sec:lean}).
 
 Table~\ref{tab:taxonomy} summarizes the resulting taxonomy of memoryless stepsize hedging across operator classes.
 
 \begin{table}[t]
 \centering
-\caption{Complete taxonomy of memoryless stepsize hedging across first-order operator methods. Rates for GD, EG, 3-stage EG, RK3, and RK4 are minimax optimal on the stated spectral domain (with the nonlinear Silver rate noted for GD); KM impossibility holds over all nonexpansive operators.}
+\caption{Complete taxonomy of memoryless stepsize hedging across first-order operator methods (squared operator norm $\norm{F(z_T)}^2$, with the function-value suboptimality rate for GD noted in parentheses). Linear rates hold on $\HDisk_L$ (all linear monotone operators via Crouzeix--Palencia) or $i[-L,L]$ as indicated; KM impossibility holds over all linear and nonlinear nonexpansive operators in Hilbert space.}
 \label{tab:taxonomy}
 \scriptsize
-\setlength{\tabcolsep}{2.5pt}
+\setlength{\tabcolsep}{2.2pt}
+\resizebox{\textwidth}{!}{%
 \begin{tabular}{@{}l c c c l@{}}
 \toprule
 \textbf{Operator Class \& Method} & \textbf{Spectrum} & \textbf{Const.\ Rate} & \textbf{Optimal Hedged} & \textbf{Mechanism / Verdict} \\
 \midrule
-1-Step KM / Cocoercive & $\abs{z}\le 1$ & $\Theta(T^{-1})$ & $\bm{\Theta(T^{-1})}$ & Impossible (Thm.~\ref{thm:km_impossibility}, Lean~4) \\
-1-Step Smooth Convex GD & $[0,L]$ & $\Theta(T^{-1})$ & $\Theta(T^{-2})$ lin.\ / $T^{-1.272}$ NL & Mellin $\theta=0 \Rightarrow q^*=\frac{1}{2}$ \\
+1-Step KM / Cocoercive & $\abs{z}\le 1$ & $\Theta(T^{-1})$ & $\bm{\Theta(T^{-1})}$ & Impossible (Thm.~\ref{thm:km_impossibility} + \citep{gu2020tight}) \\
+1-Step Smooth Convex GD & $[0,L]$ & $\Theta(T^{-2})$ ($T^{-1}$ val.) & $\Theta(T^{-4})$ lin.\ / $T^{-2.543}$ NL & Mellin $\theta=0 \Rightarrow q^*=\frac{1}{2}$ ($T^{-1.272}$ val.) \\
 2-Step Equal EG ($r=1$) & $\HDisk_L$ & $\Theta(T^{-1})$ & $\bm{\Theta(T^{-4/3})}$ (lin.) & Mellin $\theta=\frac{\pi}{3} \Rightarrow q^*=\frac{3}{4}$ (Thm.~\ref{thm:eg_scaling}) \\
-2-Step Fixed-Ratio EG ($r\in(0,2)$) & $\HDisk_L$ & $\Theta(T^{-1})$ & $\bm{\Theta(T^{-p^*(r)})}$ (lin.) & $p^*(r)=2-\frac{4}{\pi}\arcsin(\sqrt{r}/2)$ \\
-2-Step Heun RK2 ($r=2$) & $\HDisk_L$ & Div.\ on $i\R$ & $\bm{p^*(2)=1}$ & Phase transition (Cor.~\ref{cor:heun}, Lean~4) \\
-2-Step Unanchored EG ($\alpha_t,\beta_t>0$) & $\HDisk_L$ & $\Theta(T^{-1})$ & $\bm{\Theta(T^{-2})}$ (lin.) & Hurwitz Refl.\ (Thm.~\ref{thm:hurwitz}, Lean~4) \\
+2-Step Fixed-Ratio EG ($r\in(0,2)$) & $\HDisk_L$ & $\Theta(T^{-1})$ & $\bm{\Theta(T^{-p^*(r)})}$ (lin.) & $p^*(r)=2-\frac{4}{\pi}\arcsin(\tfrac{1}{2}\sqrt{r})$ \\
+2-Step Heun RK2 ($r=2$) & $\HDisk_L$ & Div.\ on $i\R$ & $\bm{\Theta(1)}$ (no contr.) & Jump disc.\ ($\lim_{r\to 2^-} p^*=1$; Cor.~\ref{cor:heun}) \\
+2-Step Unanchored EG ($\alpha_t,\beta_t>0$) & $\HDisk_L$ & $\Theta(T^{-1})$ & $\bm{\Theta(T^{-2})}$ (lin.) & Hurwitz Refl.\ (Thm.~\ref{thm:hurwitz}) \\
 3-Stage EG ($1{-}z{+}z^2{-}z^3$) & $i[-L,L]$ & $\Theta(T^{-1})$ & $\bm{\Theta(T^{-3/2})}$ & Double root $u=1 \Rightarrow q^*=\frac{2}{3}$ \\
-Classical RK3 & $i[-L,L]$ & $\Theta(T^{-1/2})$ & $\bm{\Theta(T^{-2/3})}$ & Strip $(0,2)$, $q^*=\frac{3}{2}$ \\
-Classical RK4 & $i[-L,L]$ & $\Theta(T^{-1/3})$ & $\bm{\Theta(T^{-2/3})}$ & Strip $(0,3)$, $q^*=\frac{3}{2}$ ($11.3\times$) \\
+Classical RK3 & $i[-L,L]$ & $\Theta(T^{-1/2})$ & $\bm{\Theta(T^{-2/3})}$ & Strip $(0,2)$, Newton $\Rightarrow q^*=\frac{3}{2}$ \\
+Classical RK4 & $i[-L,L]$ & $\Theta(T^{-1/3})$ & $\bm{\Theta(T^{-2/3})}$ & Strip $(0,3)$, Newton $\Rightarrow q^*=\frac{3}{2}$ ($11.3\times$) \\
 \bottomrule
-\end{tabular}
+\end{tabular}%
+}
 \end{table}
 
 \subsection{Notation and Spectral Reduction}
 \label{sec:prelim}
 
-An operator $F : \R^d \to \R^d$ is \emph{monotone} if $\inner{F(z) - F(w)}{z - w} \ge 0$ for all $z,w \in \R^d$, and $L$-\emph{Lipschitz} if $\norm{F(z) - F(w)} \le L \norm{z - w}$. It is $\frac{1}{L}$-\emph{cocoercive} if $\inner{F(z) - F(w)}{z - w} \ge \frac{1}{L}\norm{F(z) - F(w)}^2$, which is equivalent to $T = I - \frac{2}{L} F$ being nonexpansive ($\norm{T(z) - T(w)} \le \norm{z - w}$).
+An operator $F : \R^d \to \R^d$ is \emph{monotone} if $\inner{F(z) - F(w)}{z - w} \ge 0$ for all $z,w \in \R^d$, and $L$-\emph{Lipschitz} if $\norm{F(z) - F(w)} \le L \norm{z - w}$. It is $\frac{1}{L}$-\emph{cocoercive} if $\inner{F(z) - F(w)}{z - w} \ge \frac{1}{L}\norm{F(z) - F(w)}^2$, which is equivalent to $\mathcal{T} = I - \frac{2}{L} F$ being nonexpansive ($\norm{\mathcal{T}(z) - \mathcal{T}(w)} \le \norm{z - w}$).
 
-For a normal linear monotone $L$-Lipschitz operator $F(z) = A(z - z^*)$ (without loss of generality $L = 1$ and $z^* = 0$ by rescaling), every eigenvalue $s \in \sigma(A)$ lies in the closed unit right half-disk
+For any linear monotone $L$-Lipschitz operator $F(z) = A(z - z^*)$ (without loss of generality $L = 1$ and $z^* = 0$ by rescaling), monotonicity ($\inner{Av}{v} \ge 0$ on $\R^d$) implies $\RePart\inner{Aw}{w} \ge 0$ on $\C^d$, while $\norm{A}_2 \le 1$ implies $\abs{\inner{Aw}{w}} \le \norm{w}^2$. Thus its \emph{numerical range} $W(A) := \{\inner{Aw}{w} : w \in \C^d,\; \norm{w}_2 = 1\}$ (and in particular its spectrum $\sigma(A)$) lies in the closed unit right half-disk
 \[
   \HDisk_1 := \{s \in \C : \RePart(s) \ge 0,\; \abs{s} \le 1\}.
 \]
-A memoryless $T$-step explicit polynomial iteration $z_{t+1} = M_t(A) z_t$ with $M_t(0) = 1$ produces $z_T = P_T(A) z_0$ where $P_T(s) = \prod_{t=0}^{T-1} M_t(s)$. By the spectral theorem for normal operators, the worst-case last-iterate squared operator norm over all normal $A$ with $\sigma(A) \subseteq \HDisk_1$ and $\norm{z_0 - z^*} \le 1$ is exactly
+A memoryless $T$-step explicit polynomial iteration $z_{t+1} = M_t(A) z_t$ with $M_t(0) = 1$ produces $z_T = P_T(A) z_0$ where $P_T(s) = \prod_{t=0}^{T-1} M_t(s)$. Define the scalar half-disk minimax objective
 \begin{equation}
   V_{\HDisk_1}(T) := \sup_{s \in \HDisk_1} \abs{s}^2 \prod_{t=0}^{T-1} \abs{M_t(s)}^2.
   \label{eq:worst_case_H1}
 \end{equation}
+By the spectral theorem, $\sup_{\norm{z_0 - z^*} \le 1}\norm{F(z_T)}^2 = \norm{A P_T(A)}_2^2 \le V_{\HDisk_1}(T)$ with exact equality over all \emph{normal} linear monotone $1$-Lipschitz operators $A$. Crucially, for \emph{arbitrary non-normal} linear monotone $1$-Lipschitz operators---including general convex-concave quadratic programs $A = \begin{psmallmatrix} P & B \\ -B^\top & Q \end{psmallmatrix}$ ($P, Q \succeq 0$, which satisfy $AA^\top - A^\top A = 2\begin{psmallmatrix} 0 & BQ - PB \\ QB^\top - B^\top P & 0 \end{psmallmatrix}$ and are therefore non-normal whenever $PB \ne BQ$)---the \textbf{Crouzeix--Palencia Theorem} \citep{crouzeix2017numerical} guarantees that $W(A)$ is a $(1 + \sqrt{2})$-spectral set:
+\begin{equation}
+  \norm{A P_T(A)}_2^2 \;\le\; (1 + \sqrt{2})^2 \sup_{s \in W(A)} \abs{s P_T(s)}^2 \;\le\; (3 + 2\sqrt{2})\, V_{\HDisk_1}(T) \qquad (3 + 2\sqrt{2} \approx 5.828).
+  \label{eq:crouzeix_palencia}
+\end{equation}
+Hence every upper bound proved on $V_{\HDisk_1}(T)$ automatically transfers to \emph{all} linear monotone $L$-Lipschitz operators, normal or non-normal, with at most a universal factor $3 + 2\sqrt{2}$.
 For fixed-ratio Extragradient ($\beta_t = r\alpha_t$), each step has symbol $M_{\alpha_t, r}(s) = 1 - r\alpha_t s + r\alpha_t^2 s^2$. On the imaginary axis $s = i\omega$ ($\omega \in [-1,1]$), setting $u = \omega^2 \in [0,1]$ and $c_t = r\alpha_t^2 > 0$, the squared modulus is
 \begin{equation}
   \abs{M_{\alpha_t,r}(i\omega)}^2 = Q_r(c_t u), \qquad Q_r(x) := 1 - (2-r)x + x^2.
@@ -283,45 +291,74 @@ where $\mu$ is the empirical stepsize measure. A scale-invariant power-law tail 
 
 \begin{theorem}[Universal Mellin-Transform Master Theorem for Stepsize Hedging]
 \label{thm:mellin_master}
-Let $Q(x) = \prod_{k=1}^d (1 - x/z_k)$ be a real polynomial with $Q(0)=1$, nonzero roots $z_k = r_k e^{i\phi_k}$ ($\phi_k = \argp(z_k) \in (-\pi, \pi]$), and leading small-$x$ expansion $\log Q(x) = -a_m x^m + O(x^{m+1})$ with $m \ge 1$ and $a_m > 0$. Then for every $q$ in the convergence strip $(0, m)$ (with removable poles at integers $1,\dots,m-1$), the Mellin characteristic integral admits the exact closed form
-\begin{equation}
-  \Phi_Q(q) := \int_0^\infty \log\abs{Q(x)}\, x^{-1-q}\, dx
-  = \frac{\pi}{q\sin(\pi q)} \sum_{k=1}^d \abs{z_k}^{-q} \cos\!\big((\pi - \abs{\argp z_k}) q\big).
-  \label{eq:mellin_closed_form}
-\end{equation}
-Whenever $\Phi_Q$ has a unique simple zero $q^*(Q) \in (0,m)$ where $\Phi_Q$ changes sign from positive to negative, the minimax optimal stepsize-hedging rate is $\Theta(T^{-p^*(Q)})$ with critical exponent $p^*(Q) = 1/q^*(Q)$.
+Let $Q(x) = \prod_{k=1}^d (1 - x/z_k)$ be a real polynomial ($d \ge 1$) with $Q(0)=1$, nonzero roots $z_k = r_k e^{i\phi_k}$ ($\phi_k = \argp(z_k) \in (-\pi, \pi]$), and small-$x$ expansion $\log\abs{Q(x)} = -a_m x^m + O(x^{m+1})$ (so $1 - Q(x)$ vanishes to order $m \ge 1$ at $x=0$ with $a_m > 0$).
+\begin{enumerate}[label=(\alph*),leftmargin=1.8em,itemsep=0.25em]
+  \item \textbf{Exact Closed-Form Mellin Integral:} For every $q \in (0, m)$ (with removable poles at integers $1,\dots,m-1$),
+  \begin{equation}
+    \Phi_Q(q) := \int_0^\infty \log\abs{Q(x)}\, x^{-1-q}\, dx
+    = \frac{\pi}{q\sin(\pi q)} \sum_{k=1}^d \abs{z_k}^{-q} \cos\!\big((\pi - \abs{\argp z_k}) q\big).
+    \label{eq:mellin_closed_form}
+  \end{equation}
+  \item \textbf{Universal Minimax Scaling for Single-Crossing Factors:} Suppose in addition that $d \ge 2$ and $Q$ crosses $1$ once on $(0,\infty)$: there exists $x_0 > 0$ such that $\abs{Q(x)} \le 1$ on $(0, x_0)$ (strictly on $(0, x_0)$ away from $0$) and $\abs{Q(x)} > 1$ on $(x_0, \infty)$. Then:
+  \begin{enumerate}[label=(\roman*),leftmargin=1.6em,itemsep=0.15em]
+    \item $\Phi_Q$ has a \emph{unique simple zero} $q^* = q^*(Q) \in (0, m)$ where $\Phi_Q$ crosses from positive to negative, and the incomplete Mellin integral $H_Q(y) := \int_0^y \log\abs{Q(x)}\,x^{-1-q^*}\,dx$ satisfies $H_Q(y) < 0$ for all $y > 0$.
+    \item \emph{(Universal lower bound, allowing positive real roots):} There exists $C_{\mathrm{lb}}(Q) > 0$ such that for every $T \ge 1$,
+    \[
+      \inf_{(c_0,\dots,c_{T-1}) \in \R_{\ge 0}^T} \sup_{u \in [0,1]} u \prod_{t=0}^{T-1} \abs{Q(c_t u)} \;\ge\; C_{\mathrm{lb}}(Q)\, T^{-1/q^*(Q)}.
+    \]
+    \item \emph{(Constructive discrete upper bound when $Q(x) > 0$ on $\R_{\ge 0}$):} Whenever $Q$ has no positive real roots (including all fixed-ratio EG $r \in (0,2)$, RK3, and RK4), the discrete quantile schedule with $c_0 \in (0, x_0)$, $c_{\min} > 0$, and sufficiently small $\lambda > 0$ attains $\sup_{u \in [0,1]} u \prod_{t=0}^{T-1} Q(c_t u) \le C_{\mathrm{disc}}(Q)\, T^{-1/q^*(Q)}$ for all $T \ge 1$.
+  \end{enumerate}
+\end{enumerate}
 \end{theorem}
 
 \begin{proof}
-Write $\log\abs{Q(x)} = \sum_{k=1}^d \RePart\log(1 - x/z_k)$ using the principal branch. Because $\log\abs{Q(x)} = -a_m x^m + O(x^{m+1})$ as $x \to 0^+$ and $\log\abs{Q(x)} = d\log x + O(1)$ as $x \to \infty$, the integral $\Phi_Q(q)$ converges absolutely (and defines an analytic function of $q$) on the strip $q \in (0, m)$ (integrably across any positive real roots $z_k > 0$), with $\Phi_Q(q) \sim \frac{d}{q^2} \to +\infty$ as $q \to 0^+$ and $\Phi_Q(q) \sim -\frac{a_m}{m-q} \to -\infty$ as $q \to m^-$. For $q \in (0,1)$, integrating by parts on $(0,\infty)$ (where both boundary terms $[-\frac{1}{q} x^{-q} \log\abs{Q(x)}]_0^\infty$ vanish) and using $\frac{d}{dx}\log(1 - x/z_k) = \frac{-1/z_k}{1 - x/z_k} = \frac{1}{x - z_k}$ yields
+\textbf{Part (a).} Write $\log\abs{Q(x)} = \sum_{k=1}^d \RePart\log(1 - x/z_k)$ using the principal branch. Because $\log\abs{Q(x)} = -a_m x^m + O(x^{m+1})$ as $x \to 0^+$ and $\log\abs{Q(x)} = d\log x + O(1)$ as $x \to \infty$, $\Phi_Q(q)$ converges absolutely (and defines an analytic function of $q$) on $(0, m)$ (integrably across any positive real roots $z_k > 0$), with $\Phi_Q(q) \sim \frac{d}{q^2} \to +\infty$ as $q \to 0^+$ and $\Phi_Q(q) \sim -\frac{a_m}{m-q} \to -\infty$ as $q \to m^-$. For $q \in (0,1)$, integrating by parts on $(0,\infty)$ (where both boundary terms $[-\frac{1}{q} x^{-q} \log\abs{Q(x)}]_0^\infty$ vanish) yields
 \[
   \Phi_Q(q) = \frac{1}{q} \int_0^\infty \frac{Q'(x)}{Q(x)}\, x^{-q}\, dx = \frac{1}{q}\sum_{k=1}^d \operatorname{P.V.} \int_0^\infty \frac{x^{-q}}{x - z_k}\, dx.
 \]
-For any root $z = r e^{i\phi}$ with $\phi \in (-\pi, \pi]$, writing $-z = r e^{i\psi}$ with $\psi = \phi - \pi \in (-\pi, \pi)$ (for $\phi > 0$) and applying the standard Mellin--Euler contour identity $\int_0^\infty \frac{x^{-q}}{x + r e^{i\psi}}\, dx = \frac{\pi}{\sin(\pi q)} r^{-q} e^{-i\psi q}$ (and the principal-value limit $\frac{\pi\cos(\pi q)}{\sin(\pi q)} r^{-q}$ when $\phi = 0$, i.e.\ $z > 0$), taking real parts gives $\frac{\pi}{q\sin(\pi q)} r^{-q} \cos((\pi - \abs{\phi})q)$ per root. Summing over $k = 1,\dots,d$ proves \eqref{eq:mellin_closed_form} for $q \in (0,1)$. Finally, because both sides of \eqref{eq:mellin_closed_form} are analytic on $(0,m)$---at every integer $j \in \{1,\dots,m-1\}$, $\log Q(x) = O(x^m)$ implies $\sum_{k=1}^d z_k^{-j} = 0$, so the numerator vanishes simultaneously with $\sin(\pi q)$ and the pole is removable---the identity extends to all $q \in (0,m)$ by analytic continuation.
+For any root $z = r e^{i\phi}$ with $\phi \in (-\pi, \pi]$, writing $-z = r e^{i\psi}$ with $\psi = \phi - \pi \in (-\pi, \pi)$ (for $\phi > 0$) and applying the standard Mellin--Euler contour identity $\int_0^\infty \frac{x^{-q}}{x + r e^{i\psi}}\, dx = \frac{\pi}{\sin(\pi q)} r^{-q} e^{-i\psi q}$ (and its principal-value limit $\frac{\pi\cos(\pi q)}{\sin(\pi q)} r^{-q}$ when $\phi = 0$, i.e.\ $z > 0$), taking real parts gives $\frac{\pi}{q\sin(\pi q)} r^{-q} \cos((\pi - \abs{\phi})q)$ per root. Summing over $k = 1,\dots,d$ proves \eqref{eq:mellin_closed_form} for $q \in (0,1)$. Since both sides of \eqref{eq:mellin_closed_form} are analytic on $(0,m)$---at every integer $j \in \{1,\dots,m-1\}$, $\log\abs{Q(x)} = O(x^m)$ implies $\sum_{k=1}^d z_k^{-j} = 0$, so the poles of $\sin(\pi q)$ are removable---the identity extends to $(0,m)$ by analytic continuation.
+
+\textbf{Part (b).} (i) Differentiating $x_0^q \Phi_Q(q) = \int_0^\infty \log\abs{Q(x)} (x/x_0)^{-q}\,\frac{dx}{x}$ under the integral sign gives
+\[
+  \frac{d}{dq}\!\big(x_0^q \Phi_Q(q)\big) = \int_0^\infty \log\abs{Q(x)}\,\log\!\left(\frac{x_0}{x}\right)\left(\frac{x}{x_0}\right)^{-q}\frac{dx}{x} \;<\; 0 \qquad \forall\, q \in (0,m),
+\]
+because $\log\abs{Q(x)}$ and $\log(x_0/x)$ have strictly opposite signs on both $(0, x_0)$ and $(x_0,\infty)$! Since $x_0^q \Phi_Q(q)$ decreases strictly from $+\infty$ ($q \to 0^+$) to $-\infty$ ($q \to m^-$), it has a unique simple zero $q^* \in (0, m)$ crossing from positive to negative. Moreover, $H_Q(y) < 0$ on $(0, x_0]$ because $\log\abs{Q(x)} \le 0$ there, and for $y > x_0$, $H_Q(y) = -\int_y^\infty \log\abs{Q(x)} x^{-1-q^*}\,dx < 0$ because $\log\abs{Q(x)} > 0$ on $(x_0,\infty)$.
+
+(ii) To handle arbitrary single-crossing polynomials \emph{including those with positive real roots} (where a point atom $\delta_1$ would hit $\log\abs{Q(z_k)} = -\infty$), define the smoothed-boundary probability measure on $[\delta, 1]$ ($\delta \in (0, \tfrac{1}{2})$, $\beta = 1/q^*$):
+\[
+  d\mu_\delta^{\mathrm{sm}}(u) := \frac{1}{W}\Big(u^{-1-q^*}\ind_{[\delta,1]}(u)\,du + 2\beta\,\ind_{[1/2,1]}(u)\,du\Big), \qquad W = \frac{\delta^{-q^*}}{q^*}.
+\]
+Because $\log\abs{Q}$ is locally integrable, $c \mapsto 2\beta \int_{1/2}^1 \log\abs{Q(cu)}\,du$ is continuous and finite on $[0,\infty)$, behaves as $O(c^m)$ as $c \to 0^+$, and satisfies $2\beta \int_{1/2}^1 \log\abs{Q(cu)}\,du = \beta d\log c + O(1) = \frac{d}{q^*}\log c + O(1)$ as $c \to \infty$, canceling $c^{q^*} H_Q(c) = -\frac{d}{q^*}\log c + O(1)$ identically! Hence $G^{\mathrm{sm}}(c) := c^{q^*} H_Q(c) + 2\beta\int_{1/2}^1 \log\abs{Q(cu)}\,du$ is uniformly bounded below by $-K^{\mathrm{sm}} > -\infty$ on $[0,\infty)$. Applying Jensen's inequality and $H_Q(c\delta) < 0$ gives $\log M \ge \E_{\mu_\delta^{\mathrm{sm}}}[\log u] - T q^* K^{\mathrm{sm}} \delta^{q^*} = \log\delta + \frac{1}{q^*} - O(\delta^{q^*}) - T q^* K^{\mathrm{sm}} \delta^{q^*}$; choosing $\delta^{q^*} \asymp 1/T$ yields $M = \Omega(T^{-1/q^*})$ for all large $T$ (and for all $T \ge 1$ by monotonicity of the minimax value in $T$ via padding $c_t = 0$).
+
+(iii) When $Q(x) > 0$ on $\R_{\ge 0}$, $\log Q(x)$ is continuous on $[0,\infty)$, negative on $(0, x_0)$, bounded below by $-M_Q := \min_{x \ge 0}\log Q(x) > -\infty$, and strictly increasing above its largest critical point $x_1 \ge x_0$ with $\log Q(x) \ge d\log x - C_Q$ for $x \ge x_1$. As $u \to 0^+$, $H_Q(y) = -\frac{a_m}{m-q^*} y^{m-q^*} + O(y^{m+1-q^*})$, so the continuous log-potential $F_Q(u) := (1-\lambda)\log Q(c_0 u) - \lambda q^*(c_{\min} u)^{q^*} H_Q(c_{\min} u)$ satisfies $F_Q(u) = a_m(\frac{q^*}{m-q^*}\lambda c_{\min}^m - (1-\lambda)c_0^m) u^m + O(u^{m+1})$. Picking $c_0 \in (0, x_0)$ and sufficiently small $\lambda > 0$ makes $F_Q(u) \le 0$ on all of $(0,1]$. Applying the exact shifted-integral discretization and $-\frac{d}{2}\log(c_{\mathrm{top}} u)$ truncation cancellation proved in detail in Theorem~\ref{thm:eg_scaling}(b) below (valid for all $d \ge 2$ since $\frac{d}{2} \ge 1$) yields $\sup_{u \in [0,1]} u \prod_{t=0}^{T-1} Q(c_t u) \le C_{\mathrm{disc}}(Q)\, T^{-1/q^*}$.
 \end{proof}
+
+\begin{remark}[Necessity of Single-Crossing for $H_Q(y) < 0$]
+Without the single-crossing assumption in Theorem~\ref{thm:mellin_master}(b), a unique simple zero $q^*$ of $\Phi_Q$ does not guarantee $H_Q(y) < 0$ everywhere: for instance, $P(s) = (1 - \sqrt{6}s + 3s^2)(1 - s^2/1.01)(1 + s^2/10)^{10}$ gives $Q(x) = (1 + 9x^2)(1 + x/1.01)^2(1 - x/10)^{20}$ with $m=1$, $a_1 = \frac{2}{101} > 0$, and a unique simple zero $q^* \approx 0.99589 \in (0,1)$, yet $H_Q(2.0) \approx +0.284 > 0$. By contrast, GD ($x_0=2$), fixed-ratio EG ($x_0 = 2-r$), 3-stage EG ($x_0 = \frac{1+\sqrt{5}}{2}$), RK3 ($x_0=3$), and RK4 ($x_0=8$) are all single-crossing. For positive-root single-crossing examples (GD and 3-stage EG), Theorem~\ref{thm:mellin_master}(b)(ii) proves the matching lower bound, while the upper bound holds via Chebyshev polynomials for GD and is confirmed numerically via LP for 3-stage EG.
+\end{remark}
 
 \paragraph{Unifying Classical and New Methods via \eqref{eq:mellin_closed_form}.}
 Theorem~\ref{thm:mellin_master} yields exact closed-form critical exponents across diverse first-order methods:
 \begin{itemize}[leftmargin=1.4em,itemsep=0.25em]
   \item \textbf{Smooth Convex Gradient Descent ($Q(x) = (1-x)^2$):} Double positive real root $z_1 = z_2 = 1$ ($\argp z = 0$, $m=1$), so $\Phi_Q(q) = \frac{2\pi}{q\sin(\pi q)}\cos(\pi q) = 0 \implies q^* = \frac{1}{2}$, recovering the exact Chebyshev exponent $p^* = 2$ ($\Theta(T^{-2})$).
-  \item \textbf{Fixed-Ratio Extragradient ($Q_r(x) = 1 - (2-r)x + x^2$, $r \in (0,2)$):} Conjugate unit-modulus roots $e^{\pm i\theta_r}$ with $\cos\theta_r = 1 - r/2$, $\theta_r = 2\arcsin(\sqrt{r}/2) \in (0,\pi)$, and $m=1$. Equation \eqref{eq:mellin_closed_form} simplifies to
+  \item \textbf{Fixed-Ratio Extragradient ($Q_r(x) = 1 - (2-r)x + x^2$, $r \in (0,2)$):} Conjugate unit-modulus roots $e^{\pm i\theta_r}$ with $\cos\theta_r = 1 - r/2$, $\theta_r = 2\arcsin(\frac{1}{2}\sqrt{r}) \in (0,\pi)$, and $m=1$. Equation \eqref{eq:mellin_closed_form} simplifies to
   \begin{equation}
     \begin{aligned}
       \Phi_{Q_r}(q) &= \frac{2\pi}{q\sin(\pi q)} \cos\!\big((\pi - \theta_r) q\big) = 0 \\
       &\Longleftrightarrow\quad
-      q^*(r) = \frac{\pi}{2(\pi - \theta_r)}, \qquad p^*(r) = 2 - \frac{4}{\pi}\arcsin\!\left(\frac{\sqrt{r}}{2}\right).
+      q^*(r) = \frac{\pi}{2(\pi - \theta_r)}, \qquad p^*(r) = 2 - \frac{4}{\pi}\arcsin\!\left(\tfrac{1}{2}\sqrt{r}\right).
     \end{aligned}
     \label{eq:eg_pstar}
   \end{equation}
-  For classical equal-stepsize EG ($r=1$), $\theta_1 = \pi/3$, giving $q^*(1) = \frac{3}{4}$ and exact $p^*(1) = \frac{4}{3}$. As $r \to 0^+$, $p^*(r) \to 2$; as $r \to 2^-$, $p^*(r) \to 1$ (matching Corollary~\ref{cor:heun}).
+  For classical equal-stepsize EG ($r=1$), $\theta_1 = \pi/3$, giving $q^*(1) = \frac{3}{4}$ and exact $p^*(1) = \frac{4}{3}$. As $r \to 0^+$, $p^*(r) \to 2$; as $r \to 2^-$, $p^*(r) \to 1$, while at $r = 2$ itself Corollary~\ref{cor:heun} proves a jump discontinuity to $\Theta(1)$ (no contraction on $i\R$).
   \item \textbf{3-Stage Extragradient ($P(z) = 1 - z + z^2 - z^3$):} On $s = i\omega$ ($u = \omega^2$), $Q(u) = (1-u)^2 + u(1-u)^2 = (1-u)^2(1+u)$ has roots $z_{1,2} = 1$ ($\abs{\argp} = 0$) and $z_3 = -1$ ($\abs{\argp} = \pi$), giving $\Phi_Q(q) = \frac{\pi}{q\sin(\pi q)}(2\cos(\pi q) + 1) = 0 \implies \cos(\pi q^*) = -\frac{1}{2} \implies q^* = \frac{2}{3}$, $p^* = \frac{3}{2}$ ($\Theta(T^{-3/2})$, verified at $87.3\times$ over constant stepsize at $T=4096$).
-  \item \textbf{Classical RK3 and RK4:} For RK3, $Q_3(u) = 1 - \frac{u^2}{12} + \frac{u^3}{36}$ ($m=2$, constant-step rate $T^{-1/2}$); for RK4, $Q_4(u) = 1 - \frac{u^3}{72} + \frac{u^4}{576}$ ($m=3$, constant-step rate $T^{-1/3}$). Evaluating \eqref{eq:mellin_closed_form} in their respective strips $(0,2)$ and $(0,3)$ yields the exact rational zero $q^* = \frac{3}{2}$ for \emph{both} integrators (verified to $<10^{-15}$ analytically and matched by global LP exponents $0.6661$ and $0.6666$), accelerating RK3 and RK4 to $\Theta(T^{-2/3})$ (an $11.3\times$ gain for RK4 at $T=4096$).
+  \item \textbf{Classical RK3 and RK4 (Exact Symbolic Proof of $q^* = 3/2$):} For RK3, $P_3(s) = 1 - s + \frac{s^2}{2} - \frac{s^3}{6}$ yields $Q_3(u) = 1 - \frac{u^2}{12} + \frac{u^3}{36} > 0$ on $\R_{\ge 0}$ ($m=2$, single crossing $x_0=3$); for RK4, $P_4(s) = \sum_{j=0}^4 \frac{(-s)^j}{j!}$ yields $Q_4(u) = 1 - \frac{u^3}{72} + \frac{u^4}{576} > 0$ on $\R_{\ge 0}$ ($m=3$, single crossing $x_0=8$). By the Routh--Hurwitz criterion ($3\cdot 6 > 6$ for $P_3$; $4 > 0$, $4\cdot 12 - 24 = 24 > 0$, $24\cdot 24 - 16\cdot 24 = 192 > 0$ for $P_4$), every root $w_k = r_k e^{i\psi_k}$ of $P_p(s)$ ($p \in \{3,4\}$) lies strictly in $\RePart(w_k) > 0$ ($\abs{\psi_k} < \pi/2$). The roots of $Q_p(x) = P_p(i\sqrt{x})P_p(-i\sqrt{x})$ are $z_k = -w_k^2$, so $\pi - \abs{\argp z_k} = 2\abs{\psi_k}$ and $\sum_{k=1}^p \abs{z_k}^{-q}\cos((\pi - \abs{\argp z_k})q) = \RePart\sum_{k=1}^p w_k^{-2q}$. At $q = \frac{3}{2}$ ($2q = 3$), since $P_p(s) = 1 - s + \frac{s^2}{2} - \frac{s^3}{6} + O(s^4)$ has elementary symmetric sums $e_1 = 1, e_2 = \frac{1}{2}, e_3 = \frac{1}{6}$ in $w_k^{-1}$, Newton's identity gives $\sum_{k=1}^p w_k^{-3} = e_1^3 - 3e_1e_2 + 3e_3 = 0$ identically (Lean~4: \texttt{rk3\_rk4\_newton\_p3\_zero})! Thus $\Phi_{Q_3}(\frac{3}{2}) = \Phi_{Q_4}(\frac{3}{2}) = 0$ \emph{exactly} (matched by global LP exponents $0.6661$ and $0.6666$), and Theorem~\ref{thm:mellin_master}(b) accelerates both RK3 and RK4 to exact $\Theta(T^{-2/3})$ (an $11.3\times$ gain for RK4 at $T=4096$).
 \end{itemize}
 
 \begin{figure}[t]
   \centering
   \includegraphics[width=\textwidth]{figures/fig1_mellin_scaling_law.png}
-  \caption{\textbf{Universal Mellin scaling law and minimax rates on $\HDisk_1$.} \textbf{(a)} Closed-form exponent $p^*(r) = 2 - \frac{4}{\pi}\arcsin(\sqrt{r}/2)$ (solid curve) matches global LP exponents over the full half-disk $\HDisk_1$ across $r \in (0,2)$ and recovers the Heun phase transition $p^*(2)=1$. \textbf{(b)} Minimax convergence on $\HDisk_1$ from $T=16$ to $T=16{,}384$: equal-stepsize EG ($r=1$) breaks constant EG's $\Theta(T^{-1})$ barrier to $\Theta(T^{-4/3})$, closely tracked by our explicit 3-line quantile schedule and zero-log analytic lower bound, while Hurwitz-Reflected EAG achieves full $\Theta(T^{-2})$.}
+  \caption{\textbf{Universal Mellin scaling law and minimax rates on $\HDisk_1$.} \textbf{(a)} Closed-form exponent $p^*(r) = 2 - \frac{4}{\pi}\arcsin(\frac{1}{2}\sqrt{r})$ (solid curve) matches global LP exponents over the full half-disk $\HDisk_1$ across $r \in (0,2)$ and approaches the Heun limit $\lim_{r\to 2^-} p^*(r)=1$. \textbf{(b)} Minimax convergence on $\HDisk_1$ from $T=16$ to $T=16{,}384$: equal-stepsize EG ($r=1$) breaks constant EG's $\Theta(T^{-1})$ barrier to $\Theta(T^{-4/3})$, closely tracked by our explicit 3-line quantile schedule and zero-log analytic lower bound, while Hurwitz-Reflected EAG achieves full $\Theta(T^{-2})$.}
   \label{fig:mellin_law}
 \end{figure}
 
@@ -345,41 +382,58 @@ Since $Q_r(x) = 1 - (2-r)x + x^2$, we have $Q_r(x) < 1$ on $(0, 2-r)$ and $Q_r(x
 
 \begin{theorem}[Exact Scaling Law for Fixed-Ratio Extragradient]
 \label{thm:eg_scaling}
-Fix $r \in (0,2)$ and let $q^* = q^*(r) = \frac{\pi}{2(\pi - \theta_r)}$ and $p^*(r) = 1/q^* = 2 - \frac{4}{\pi}\arcsin(\sqrt{r}/2)$.
+Fix $r \in (0,2)$ and let $q^* = q^*(r) = \frac{\pi}{2(\pi - \theta_r)}$ and $p^*(r) = 1/q^* = 2 - \frac{4}{\pi}\arcsin(\frac{1}{2}\sqrt{r})$.
 \begin{enumerate}[label=(\alph*),leftmargin=1.8em,itemsep=0.3em]
-  \item \textbf{Zero-Log Analytic Lower Bound:} For every horizon $T \ge 1$ and every real stepsize sequence $(\alpha_0,\dots,\alpha_{T-1}) \in \R^T$ with $\beta_t = r\alpha_t$,
+  \item \textbf{Zero-Log Analytic Lower Bound:} There exists a constant $\Clb(r) > 0$ such that for every horizon $T \ge 1$ and every real stepsize sequence $(\alpha_0,\dots,\alpha_{T-1}) \in \R^T$ with $\beta_t = r\alpha_t$,
   \begin{equation}
     \sup_{s \in \HDisk_1} \abs{s}^2 \prod_{t=0}^{T-1} \abs{1 - r\alpha_t s + r\alpha_t^2 s^2}^2
     \;\ge\; \sup_{u \in [0,1]} u \prod_{t=0}^{T-1} Q_r(r\alpha_t^2 u)
     \;\ge\; \Clb(r)\, T^{-p^*(r)}.
     \label{eq:zero_log_lb}
   \end{equation}
-  In particular, for classical equal-stepsize EG ($r=1$, $p^*(1) = \frac{4}{3}$), $\Clb(1) \ge 0.43415$ (within $3.27\times$ of the global LP optimum $C^*(1) = 1.42060$ at $T=16{,}384$).
-  \item \textbf{Constructive Discrete Upper Bound and Analytic Stability Condition:} For base step $c_0 = r\alpha_0^2 \in (0, 2-r)$, tail cutoff $c_{\min} = r\alpha_{\min}^2 > 0$, and tail weight $\lambda \in (0,1)$, define the continuous infinite-horizon log-potential on $u \in (0,1]$:
+  For any $\beta > 1/q^*$, the explicit asymptotic constant $\Clb^{(2)}(r) = ((q^*)^2 K_\beta)^{-1/q^*}$ holds with zero $-o(1)$ loss for all $T \ge T_0(r,\beta) := \lceil \max(1, ((q^*)^2 K_\beta)^{-1} e^{\frac{q^*\beta}{q^*\beta-1}}) \rceil$. In particular, for classical equal-stepsize EG ($r=1$, $p^*(1) = \frac{4}{3}$), $\Clb(1) \ge 0.43415$ holds for \emph{every} $T \ge 1$ (within $3.27\times$ of the global LP optimum $C^*(1) = 1.42060$ at $T=16{,}384$).
+  \item \textbf{Constructive Discrete Upper Bound and Exact Stability Conditions:} For base step $c_0 = r\alpha_0^2 \in (0, 2-r)$, tail cutoff $c_{\min} = r\alpha_{\min}^2 > 0$, and tail weight $\lambda \in (0,1)$, define the continuous infinite-horizon log-potential on $u \in (0,1]$:
   \begin{equation}
     F(u) := (1-\lambda)\log Q_r(c_0 u) - \lambda q^*(c_{\min} u)^{q^*} H_r(c_{\min} u).
     \label{eq:lyapunov_F}
   \end{equation}
-  As $u \to 0^+$, $F(u) = (2-r)\!\left(\frac{q^*}{1-q^*}\lambda c_{\min} - (1-\lambda)c_0\right) u + O(u^2)$. Consequently, $F(u) \le 0$ near $u=0$ requires the sharp stability condition
+  As $u \to 0^+$, $F(u) = (2-r)\!\left(\frac{q^*}{1-q^*}\lambda c_{\min} - (1-\lambda)c_0\right) u + O(u^2)$, so $F'(0^+) < 0$ is equivalent to the sharp stability condition
   \begin{equation}
     \lambda \;<\; \lambda_{\max} := \frac{c_0}{c_0 + \frac{q^*}{1-q^*} c_{\min}}.
     \label{eq:stability_cond}
   \end{equation}
-  Whenever \eqref{eq:stability_cond} and $F(u) \le 0$ hold on $(0,1]$, the $T$-step discrete quantile schedule (Algorithm~\ref{alg:mellin_eg}) with $n_L = \lfloor \lambda T \rfloor$ power-law steps achieves $\sup_{s \in \HDisk_1} \abs{s}^2 \prod_{t=0}^{T-1} \abs{M_{\alpha_t,r}(s)}^2 \le \Cdisc(r)\, T^{-p^*(r)}$ uniformly in $T$.
+  Whenever \eqref{eq:stability_cond} and $F(u) \le 0$ hold on $(0,1]$, the $T$-step discrete quantile schedule (Algorithm~\ref{alg:mellin_eg}) with $n_L = \lfloor \lambda T \rfloor$ power-law steps achieves:
+  \begin{enumerate}[label=(\roman*),leftmargin=1.5em,itemsep=0.15em]
+    \item \emph{(All $r \in (0,2)$ on $i[-1,1]$; all $r \in [1,2)$ on $\HDisk_1$):} Uniformly for all $T \ge 1$,
+    \[
+      \sup_{u \in [0,1]} u \prod_{t=0}^{T-1} Q_r(c_t u) \;\le\; \Cdisc(r)\, T^{-p^*(r)}
+    \]
+    (and hence $\sup_{s \in \HDisk_1} \abs{s P_T(s)}^2 \le \Cdisc(r)\, T^{-p^*(r)}$ for $r \in [1,2)$ by Proposition~\ref{prop:rhp_dominance}).
+    \item \emph{(Full half-disk $\HDisk_1$ for $r \in (0,1)$):} If in addition the continuous circular-arc potential satisfies
+    \begin{equation}
+    \begin{aligned}
+      F_{\mathrm{arc}}(\phi) &:= (1-\lambda)\log\abs{M_{\alpha_0,r}(e^{i\phi})}^2 \\
+      &\quad + \lambda q^* c_{\min}^{q^*} \int_{c_{\min}}^\infty \log\abs{M_{\sqrt{c/r},r}(e^{i\phi})}^2\, c^{-1-q^*}\,dc \;<\; 0
+      \qquad \forall\,\phi \in [0, \tfrac{\pi}{2}],
+    \end{aligned}
+      \label{eq:arc_stability}
+    \end{equation}
+    then $\sup_{s \in \HDisk_1} \abs{s P_T(s)}^2 \le \Cdisc^{\HDisk_1}(r)\, T^{-p^*(r)}$ uniformly for all $T \ge 1$ (exponentially decaying on the circular arc $\abs{s}=1$).
+  \end{enumerate}
 \end{enumerate}
 \end{theorem}
 
 \begin{proof}
-\textbf{Part (a).} Fix $\delta \in (0,1)$ and a boundary mass $\beta \ge 1/q^*$. Define the probability measure on $[\delta, 1]$:
+\textbf{Part (a).} Fix $\delta \in (0,1)$ and a boundary mass $\beta > 1/q^*$. Define the probability measure on $[\delta, 1]$:
 \[
   d\mu_{\delta,\beta}(u) := \frac{1}{W}\Big(u^{-1-q^*}\ind_{[\delta,1]}(u)\,du + \beta\,\delta_1(du)\Big),
-  \qquad W = \frac{\delta^{-q^*} - 1}{q^*} + \beta \;\ge\; \frac{1}{q^*}\delta^{-q^*},
+  \qquad W = \frac{\delta^{-q^*} - 1}{q^*} + \beta \;\ge\; \frac{1}{q^*}\delta^{-q^*}.
 \]
-with exact equality $W = \frac{1}{q^*}\delta^{-q^*}$ when $\beta = 1/q^*$. Let $M := \sup_{u\in[0,1]} u \prod_{t=0}^{T-1} Q_r(c_t u)$ where $c_t = r\alpha_t^2 \ge 0$. Taking logarithms and integrating against $\mu_{\delta,\beta}$ yields
+Let $M := \sup_{u\in[0,1]} u \prod_{t=0}^{T-1} Q_r(c_t u)$ where $c_t = r\alpha_t^2 \ge 0$. Taking logarithms and integrating against $\mu_{\delta,\beta}$ yields
 \[
   \log M \;\ge\; \E_{\mu_{\delta,\beta}}[\log u] + \sum_{t=0}^{T-1} \E_{\mu_{\delta,\beta}}[\log Q_r(c_t u)].
 \]
-For every $c > 0$, substituting $x = c u$ and applying Lemma~\ref{lem:sign} ($H_r(c\delta) < 0$) gives
+For every $c > 0$, substituting $x = c u$ and applying Lemma~\ref{lem:sign} ($H_r(c\delta) < 0$) yields
 \[
   \int_\delta^1 \log Q_r(cu)\, u^{-1-q^*}\, du = c^{q^*}\big(H_r(c) - H_r(c\delta)\big) \;\ge\; c^{q^*} H_r(c),
 \]
@@ -387,34 +441,45 @@ so that
 \[
   W \cdot \E_{\mu_{\delta,\beta}}[\log Q_r(cu)] \;\ge\; G_\beta(c) := c^{q^*} H_r(c) + \beta \log Q_r(c).
 \]
-Crucially, as $c \to \infty$, integration by parts on $H_r(c) = -\int_c^\infty \log Q_r(x)\, x^{-1-q^*}\, dx$ gives $c^{q^*} H_r(c) = -\frac{2}{q^*}\log c - \frac{2}{(q^*)^2} + O(c^{-1})$, while $\beta\log Q_r(c) = +2\beta\log c + O(c^{-1})$. Because $\beta \ge 1/q^*$, the leading $(2\beta - \frac{2}{q^*})\log c$ term is nonnegative and $G_\beta(c)$ is \emph{uniformly bounded below} on $(0,\infty)$:
+As $c \to \infty$, integration by parts on $H_r(c) = -\int_c^\infty \log Q_r(x)\, x^{-1-q^*}\, dx$ gives $c^{q^*} H_r(c) = -\frac{2}{q^*}\log c - \frac{2}{(q^*)^2} + O(c^{-1})$, while $\beta\log Q_r(c) = +2\beta\log c + O(c^{-1})$. Since $\beta > 1/q^*$, $K_\beta := -\inf_{c > 0} G_\beta(c) < \infty$ (and at $c=0$, $0 \ge -K_\beta$). Integrating $\int_\delta^1 (\log u)\,u^{-1-q^*}\,du = \frac{\delta^{-q^*}}{q^*}(\log\delta + \frac{1}{q^*}) - \frac{1}{(q^*)^2}$ and dividing by $W$ gives the \emph{exact} identity
 \[
-  K_\beta := -\inf_{c > 0} G_\beta(c) < \infty.
+  \E_{\mu_{\delta,\beta}}[\log u] - \left(\log\delta + \frac{1}{q^*}\right)
+  = \frac{(\beta - 1/q^*)\log(1/\delta) - \beta/q^*}{W}.
 \]
-(For $c = 0$, $Q_r(0) = 1$ gives $0 \ge -K_\beta$.) Meanwhile, integrating by parts computes
+Crucially, the numerator is \emph{nonnegative} (improving the bound!) whenever $\delta \le e^{-\frac{\beta}{q^*\beta - 1}} < 1$. Choosing $\delta^{q^*} := ((q^*)^2 K_\beta T)^{-1}$, both $\delta < 1$ and $\delta \le e^{-\frac{\beta}{q^*\beta - 1}}$ hold simultaneously for all $T \ge T_0(r,\beta) := \lceil \max(1, ((q^*)^2 K_\beta)^{-1} e^{\frac{q^*\beta}{q^*\beta - 1}}) \rceil$, yielding $\log M \ge \frac{1}{q^*}\log(\delta^{q^*}) + \frac{1}{q^*} - T q^* K_\beta \delta^{q^*} = -\frac{1}{q^*}\log((q^*)^2 K_\beta T)$, i.e.\
 \[
-  \int_\delta^1 (\log u)\, u^{-1-q^*}\, du = \frac{\delta^{-q^*}}{q^*}\left(\log\delta + \frac{1}{q^*}\right) - \frac{1}{(q^*)^2}.
+  M \;\ge\; \big((q^*)^2 K_\beta\big)^{-1/q^*} T^{-1/q^*} = \Clb^{(2)}(r)\, T^{-p^*(r)} \qquad \forall\, T \ge T_0(r,\beta).
 \]
-Dividing by $W$ gives $\E_{\mu_{\delta,\beta}}[\log u] = \log\delta + \frac{1}{q^*} - O(\delta^{q^*}\log(1/\delta))$ (and exact equality $\log\delta + \frac{1}{q^*} - \frac{\delta^{q^*}}{q^*}$ at $\beta = 1/q^*$). Combining the two bounds and using $W \ge \frac{1}{q^*}\delta^{-q^*}$ yields
-\[
-  \log M \;\ge\; \frac{1}{q^*}\log(\delta^{q^*}) + \frac{1}{q^*} - T\cdot q^* K_\beta \delta^{q^*} - o(1).
-\]
-Choosing $\delta^{q^*} = \big((q^*)^2 K_\beta T\big)^{-1}$ cancels the $+\frac{1}{q^*}$ against $-T q^* K_\beta \delta^{q^*} = -\frac{1}{q^*}$, yielding
-\[
-  M \;\ge\; \big((q^*)^2 K_\beta\big)^{-1/q^*} T^{-1/q^*} = \Clb(r)\, T^{-p^*(r)}.
-\]
-Evaluating for $r=1$ ($q^* = \frac{3}{4}$) at $\beta = 2.5$ gives $K_{2.5} = 3.323874$ (attained at $c \approx 0.9983$) and $\Clb^{(2)}(1) = ((9/16)\cdot 3.323874)^{-4/3} = 0.434154$.
+For the finitely many horizons $1 \le T < T_0(r,\beta)$ (which also covers $r \to 2^-$ where $(q^*)^2 K_\beta < 1$), $Q_r(x) \ge r - r^2/4 > 0$ for all $x \in \R$ implies $M \ge (r - r^2/4)^T > 0$ at $u = 1$, establishing \eqref{eq:zero_log_lb} for all $T \ge 1$. For $r = 1$ ($q^* = \frac{3}{4}$) at $\beta = 2.5$, we have $K_{2.5} = 3.323874$, $\Clb^{(2)}(1) = ((9/16)\cdot 3.323874)^{-4/3} = 0.434154$, and $T_0(1, 2.5) = 5$; for $T \in \{1, 2, 3, 4\}$, Proposition~\ref{prop:single_floor} at $u=1$ already gives $M \ge (3/4)^T \ge 0.75\, T^{-4/3} > 0.43415\, T^{-4/3}$, so $\Clb(1) \ge 0.43415$ holds for \emph{every} $T \ge 1$.
 
 \medskip
-\noindent\textbf{Part (b).} For the continuous measure $\mu = (1-\lambda)\delta_{c_0} + \lambda q^* c_{\min}^{q^*} c^{-1-q^*}\ind_{[c_{\min},\infty)}(c)\,dc$, substituting $x = cu$ yields $\int_{c_{\min}}^\infty \log Q_r(cu)\, q^* c_{\min}^{q^*} c^{-1-q^*}\, dc = q^*(c_{\min}u)^{q^*} \int_{c_{\min}u}^\infty \log Q_r(x)\, x^{-1-q^*}\, dx = -q^*(c_{\min}u)^{q^*} H_r(c_{\min}u)$, which gives \eqref{eq:lyapunov_F}. As $u \to 0^+$, $\log Q_r(x) = -(2-r)x + O(x^2)$ implies $H_r(y) = -\frac{2-r}{1-q^*} y^{1-q^*} + O(y^{2-q^*})$, whence
+\noindent\textbf{Part (b).} Substituting $x = cu$ into the Pareto tail yields $\int_{c_{\min}}^\infty \log Q_r(cu)\, q^* c_{\min}^{q^*} c^{-1-q^*}\, dc = -q^*(c_{\min}u)^{q^*} H_r(c_{\min}u)$, giving \eqref{eq:lyapunov_F}, and small-$x$ expansion gives $F'(0^+) < 0 \iff \eqref{eq:stability_cond}$. To prove the exact discrete bound for all $T \ge 1$ and $u \in (0,1]$, switch to the quantile coordinate $t \in [0,1)$ via $c(t) := c_{\min}(1-t)^{-1/q^*}$ (pushing Lebesgue measure $dt$ onto $q^* c_{\min}^{q^*} c^{-1-q^*}\,dc$) and define $g_u(t) := \log Q_r(c(t) u)$. Let $n_L = \lfloor \lambda T \rfloor$ (if $n_L = 0$, $T < 1/\lambda$ is bounded trivially), $\Delta := \frac{1}{n_L + 1}$, $m_k := (k + \frac{1}{2})\Delta$ ($k = 0,\dots,n_L-1$), and $t_{\mathrm{top}} := 1 - \frac{1}{2}\Delta = m_{n_L-1} + \Delta < 1$, corresponding to
 \[
-  F(u) = -(1-\lambda)(2-r)c_0 u + \lambda \frac{q^*}{1-q^*}(2-r) c_{\min} u + O(u^2).
+  c_{\mathrm{top}} := c(t_{\mathrm{top}}) = c_{\min}\big(2(n_L + 1)\big)^{1/q^*} \asymp T^{p^*(r)}.
 \]
-Thus $F'(0^+) < 0$ is equivalent to \eqref{eq:stability_cond}. Truncating the Pareto tail at the $n_L$-quantile $c_{\max} \asymp c_{\min} (\lambda T)^{1/q^*}$ leaves a missing upper-tail term
+Because $x \mapsto \log Q_r(x)$ is unimodal on $(0,\infty)$ (strictly decreasing on $(0, \frac{2-r}{2}]$ to minimum $-M_r := \log(r - r^2/4)$ and strictly increasing on $[\frac{2-r}{2}, \infty)$), $g_u(t)$ is unimodal on $[0, 1)$ with unique minimum at some $t_* \in [0, 1)$. Let $k_*$ be the largest index with $m_{k_*} \le t_*$ (or $-1$ if $t_* < m_0$):
+\begin{itemize}[leftmargin=1.4em,itemsep=1pt]
+  \item For $k = 0$ (when $k_* \ge 0$), $g_u(m_0) \le 0$ since $Q_r \le 1$ on $(0, \frac{2-r}{2}]$;
+  \item For $1 \le k \le k_*$, $g_u$ decreases on $[m_{k-1}, m_k]$, so $g_u(m_k) \le \frac{1}{\Delta}\int_{m_{k-1}}^{m_k} g_u(t)\,dt$;
+  \item For $k_* + 1 \le k \le n_L - 1$, $g_u$ increases on $[m_k, m_k + \Delta] \subset [t_*, t_{\mathrm{top}}]$, so $g_u(m_k) \le \frac{1}{\Delta}\int_{m_k}^{m_k+\Delta} g_u(t)\,dt$.
+\end{itemize}
+The union of these disjoint cells covers all of $[0, t_{\mathrm{top}}]$ except subintervals of total length at most $\frac{3}{2}\Delta$ on which $g_u(t) \ge -M_r$. Hence, for \emph{every} $u \in (0,1]$ and $T \ge 1$,
 \[
-  T \lambda q^* (c_{\min}u)^{q^*} \int_{c_{\max}u}^\infty \log Q_r(x)\, x^{-1-q^*}\, dx,
+  \sum_{k=0}^{n_L - 1} \log Q_r(c_k u) \;\le\; (n_L + 1)\int_0^{t_{\mathrm{top}}} g_u(t)\,dt + \frac{3}{2} M_r.
 \]
-which is negligible for $u \gg c_{\max}^{-1}$ and bounded by $O(1)$ at the cutoff scale $u \asymp c_{\max}^{-1} \asymp T^{-p^*(r)}$. Combined with $F(u) \le 0$ on $(0,1]$ and Proposition~\ref{prop:rhp_dominance} (for $r \ge 1$; verified directly on $\HDisk_1$ for $r < 1$), we obtain $u \prod_{t=0}^{T-1} Q_r(c_t u) \le \Cdisc(r)\, T^{-p^*(r)}$ uniformly over $u \in [0,1]$.
+Writing $\int_0^{t_{\mathrm{top}}} g_u(t)\,dt = -q^*(c_{\min}u)^{q^*} H_r(c_{\min}u) - q^*(c_{\min}u)^{q^*}\int_{c_{\mathrm{top}} u}^\infty \log Q_r(x)\,x^{-1-q^*}\,dx$, noting $(n_L + 1)(c_{\min}u)^{q^*} = \frac{1}{2}(c_{\mathrm{top}} u)^{q^*}$, and letting $\theta := (n_L + 1) - \lambda T \in (0, 1]$ (so $T - n_L = (1-\lambda)T + (1-\theta)$ with $\log Q_r(c_0 u) \le 0$), we obtain for $Y := c_{\mathrm{top}} u$:
+\[
+  \log u + (T - n_L)\log Q_r(c_0 u) + \sum_{k=0}^{n_L-1} \log Q_r(c_k u)
+  \;\le\; \underbrace{T F(u)}_{\le 0} + \log u - U(Y) + C_H(r, c_{\min}) + \frac{3}{2} M_r,
+\]
+where $C_H := \sup_{y \in (0, c_{\min}]} (-q^* y^{q^*} H_r(y)) < \infty$ and $U(Y) := \frac{1}{2} q^* Y^{q^*}\int_Y^\infty \log Q_r(x)\,x^{-1-q^*}\,dx = -\frac{1}{2}q^* Y^{q^*} H_r(Y)$. Crucially, $U(Y)$ is \emph{not} negligible at large $Y$: by Lemma~\ref{lem:sign}, $U(Y) > 0$ for all $Y > 0$, while for all $x \ge 2$ we have $Q_r(x) \ge (x-1)^2 \ge \frac{1}{4} x^2$, hence $\log Q_r(x) \ge 2\log x - 2\log 2$, which yields
+\[
+  U(Y) \;\ge\; \frac{1}{2} q^* Y^{q^*} \int_Y^\infty (2\log x - 2\log 2)\, x^{-1-q^*}\,dx
+  = \log Y + \frac{1}{q^*} - \log 2 \qquad \forall\, Y \ge 2.
+\]
+Therefore: if $Y = c_{\mathrm{top}} u \le 2$, then $\log u - U(Y) \le \log(2/c_{\mathrm{top}})$; if $Y \ge 2$, then $\log u - U(Y) \le \log u - \log(c_{\mathrm{top}} u) - \frac{1}{q^*} + \log 2 = -\log c_{\mathrm{top}} + O(1)$, canceling $+\log u$ identically! Exponentiating proves $\sup_{u\in[0,1]} u \prod_{t=0}^{T-1} Q_r(c_t u) \le \Cdisc(r)\, T^{-p^*(r)}$. For $r \in [1,2)$, Proposition~\ref{prop:rhp_dominance} extends this immediately to $\HDisk_1$.
+
+Finally, for $r \in (0,1)$, Proposition~\ref{prop:rhp_dominance} fails on $\RePart(s) > 0$ (indeed, $F(u) \le 0$ alone can diverge exponentially at $s = 1 \in \HDisk_1$, e.g.\ at $r = 0.5, \alpha_0 = 0.95, \alpha_{\min} = 2.0, \lambda = 0.05$). By the Maximum Modulus Principle, $\sup_{s\in\HDisk_1}\abs{s P_T(s)}^2$ is attained on $i[-1,1] \cup \{e^{i\phi} : \phi \in [0,\pi/2]\}$. Under \eqref{eq:arc_stability}, compactness of $[0,\pi/2]$ gives $\max_{\phi} F_{\mathrm{arc}}(\phi) = -\eta < 0$. On $s = e^{i\phi}$, $h_\phi(t) := \log\abs{M_{\sqrt{c(t)/r},r}(e^{i\phi})}^2$ is strictly increasing and positive for $c \ge 7$ (where $\abs{M} \ge c - \sqrt{2c} - 1 > 1$), so capping below at a finite constant $-K$ preserving $\max_\phi F_{\mathrm{arc}}^{(K)}(\phi) \le -\eta/2$ yields a bounded-variation shifted-integral bound $\sum_{t=0}^{T-1}\log\abs{M_{\alpha_t,r}(e^{i\phi})}^2 \le -\frac{\eta}{2} T + O(1) \to -\infty$, completing (ii).
 \end{proof}
 
 \begin{proposition}[Three-Part Analytic Dual Measure Tightening]
@@ -434,7 +499,7 @@ tightens the asymptotic zero-log lower bound by the exact closed-form factor $\b
   \Clb^{(3)}(r) \;=\; \big(A e^{1/A - 1}\big)^{1/q^*} \Clb^{(2)}(r).
   \label{eq:three_part_boost}
 \end{equation}
-Moreover, expanding \eqref{eq:three_part_adm} as $y \to 0^+$ yields the sharp necessary condition $\alpha \le \frac{1}{1 - q^*}$. For equal-stepsize Extragradient ($r = 1$, $q^* = 3/4$), $L_4(y) = \frac{8}{5}y^2 + O(y^3) > 0$ and the exact threshold $\alpha_{\max} = 4$ is globally admissible, giving $A = 4$, boost $4^{4/3} e^{-1} = 2.3358\times$, and $\Clb^{(3)}(1) = 1.01034$ at the strictly certified safety margin $\alpha = 3.98$ ($\min_{y>0} L_{3.98}(y) = +1.39 \times 10^{-7} > 0$; $1.0141$ as $\alpha \to 4^-$), narrowing the analytic-to-LP gap against $C^*(1) = 1.42060$ from $3.27\times$ down to $\mathbf{1.41\times}$ ($1.40\times$ with a 4-part measure).
+Moreover, expanding \eqref{eq:three_part_adm} as $y \to 0^+$ yields the sharp necessary condition $\alpha \le \frac{1}{1 - q^*}$. For equal-stepsize Extragradient ($r = 1$, $q^* = 3/4$), $L_4(y) = \frac{8}{5}y^2 + O(y^3) > 0$ ($\inf_{y \in (0,1)} L_4(y)/y^2 = 1.585 > 0$) and the exact threshold $\alpha_{\max} = 4$ is globally admissible, giving $A = 4$, boost $4^{4/3} e^{-1} = 2.3358\times$, and $\Clb^{(3)}(1) = 1.01034$ at the strictly certified safety margin $\alpha = 3.98$ ($\inf_{y\in(0,1)} L_{3.98}(y)/y = +0.02000 > 0$; $1.0141$ as $\alpha \to 4^-$), narrowing the analytic-to-LP gap against $C^*(1) = 1.42060$ from $3.27\times$ down to $\mathbf{1.41\times}$ ($1.40\times$ with a 4-part measure).
 \end{proposition}
 
 \begin{proof}
@@ -446,7 +511,7 @@ Setting $y = c\delta$, the $\delta$-dependent terms in $W\cdot \E_{\mu_{\delta,\
 \label{alg:mellin_eg}
 \begin{algorithmic}[1]
 \Require Horizon $T \ge 1$, ratio $r \in (0,2)$, base step $\alpha_0$, tail cutoff $\alpha_{\min}$, tail fraction $\lambda < \lambda_{\max}$ (e.g.\ for $r=1$: $\alpha_0 = 0.80$, $\alpha_{\min} = 2.4$, $\lambda = 0.032 < \lambda_{\max} = 0.03571$).
-\State Compute critical exponent $q^* \leftarrow \frac{\pi}{2(\pi - 2\arcsin(\sqrt{r}/2))}$ and tail count $n_L \leftarrow \lfloor \lambda T \rfloor$.
+\State Compute critical exponent $q^* \leftarrow \frac{\pi}{2(\pi - 2\arcsin(\frac{1}{2}\sqrt{r}))}$ and tail count $n_L \leftarrow \lfloor \lambda T \rfloor$.
 \State Generate long steps: $\alpha_k^{\mathrm{long}} \leftarrow \alpha_{\min}\left(1 - \frac{k + 0.5}{n_L + 1}\right)^{-1/(2q^*)}$ for $k = 0,\dots,n_L-1$.
 \State Form sorted multiset $S \leftarrow \{\alpha_0 \text{ (repeated } T - n_L \text{ times)}\} \cup \{\alpha_0^{\mathrm{long}},\dots,\alpha_{n_L-1}^{\mathrm{long}}\}$.
 \State Permute $S$ via balanced interleaving or Lebedev--Finogenov bit-reversal (Section~\ref{sec:stability}) to obtain $(\alpha_0,\dots,\alpha_{T-1})$; set $\beta_t \leftarrow r\alpha_t$.
@@ -454,11 +519,11 @@ Setting $y = c\delta$, the $\delta$-dependent terms in $W\cdot \E_{\mu_{\delta,\
 \end{algorithmic}
 \end{algorithm}
 
-For equal-stepsize Extragradient ($r=1$, $q^* = 3/4$), our explicit parameters $\alpha_0 = 0.80$, $\alpha_{\min} = 2.4$, $\lambda = 0.032 < \lambda_{\max} = 0.03571$ satisfy $\max_{u\in(0,1]} F(u) = -6.75 \times 10^{-8} < 0$, and Algorithm~\ref{alg:mellin_eg} achieves $T^{4/3} V_{\HDisk_1}(T) \in [1.619, 2.186]$ uniformly across every horizon from $T = 32$ through $T = 32{,}768$ (Appendix~\ref{app:tables}, Table~\ref{tab:discrete_uniformity}). Similarly, for $r = 0.5$ ($\alpha_0 = 0.65$, $\alpha_{\min} = 2.0$, $\lambda = 0.028$), $T^{1.5399} V_{\HDisk_1}(T) \le 16.13$ uniformly through $T = 16{,}384$.
+For equal-stepsize Extragradient ($r=1$, $q^* = 3/4$), our explicit parameters $\alpha_0 = 0.80$, $\alpha_{\min} = 2.4$, $\lambda = 0.032 < \lambda_{\max} = 0.03571$ satisfy the scale-normalized stability bound $\sup_{u\in(0,1]} F(u)/u = -0.05837 < 0$ (with $F'(0^+) = -0.06656$), and Algorithm~\ref{alg:mellin_eg} achieves $T^{4/3} V_{\HDisk_1}(T) \in [1.619, 2.186]$ uniformly across every horizon from $T = 32$ through $T = 32{,}768$ (Appendix~\ref{app:tables}, Table~\ref{tab:discrete_uniformity}). Similarly, for $r = 0.5$ ($\alpha_0 = 0.65$, $\alpha_{\min} = 2.0$, $\lambda = 0.028$), both $F(u) < 0$ on $(0,1]$ and the circular-arc stability condition \eqref{eq:arc_stability} hold with wide margin ($\max_{\phi \in [0,\pi/2]} F_{\mathrm{arc}}(\phi) = -0.1148 < 0$, attained at $\phi = 0$), yielding $T^{1.5399} V_{\HDisk_1}(T) \le 16.13$ uniformly through $T = 16{,}384$.
 
 \begin{corollary}[Conditioned Bilinear Complexity]
 \label{cor:conditioned}
-For skew-symmetric bilinear games with singular values $\sigma(A) \in [\mu, L]$ and condition number $\kappa = L/\mu$, constant equal-stepsize Extragradient requires $(1.0078 + o(1))\,\kappa^2 \log(1/\epsilon)$ iterations to achieve $\epsilon$-contraction, whereas Mellin-scheduled equal-stepsize Extragradient contracts by $e^{-1}$ in $T \asymp \kappa^{3/2}$ steps, yielding $\Theta(\kappa^{3/2}\log(1/\epsilon))$ total complexity ($2.2937\,\kappa^{3/2}\log(1/\epsilon)$ empirically, a $19.65\times$ speedup at $\kappa = 2000$; Table~\ref{tab:conditioned_bilinear}).
+For skew-symmetric bilinear games with singular values $\sigma(A) \in [\mu, L]$ and condition number $\kappa = L/\mu$, optimal constant equal-stepsize Extragradient balances $Q_1(h^2/\kappa^2) = Q_1(h^2)$ at $h_{\mathrm{opt}}^2 = (1 + \kappa^{-2})^{-1}$ (Lean~4: \texttt{eg\_const\_opt\_balance}), giving $Q_1(h_{\mathrm{opt}}^2) = 1 - \kappa^{-2} + O(\kappa^{-4})$ and requiring exactly $(1 + o(1))\,\kappa^2 \log(1/\epsilon)$ iterations for \emph{squared-norm} $\epsilon$-contraction $\norm{z_T - z^*}^2 \le \epsilon\norm{z_0 - z^*}^2$ (and $(2 + o(1))\,\kappa^2 \log(1/\epsilon)$ for Euclidean norm contraction $\norm{z_T - z^*} \le \epsilon\norm{z_0 - z^*}$). By contrast, Mellin-scheduled equal-stepsize Extragradient contracts by $e^{-1}$ in $T \asymp \kappa^{3/2}$ steps, yielding $\Theta(\kappa^{3/2}\log(1/\epsilon))$ squared-norm complexity ($2.2937\,\kappa^{3/2}\log(1/\epsilon)$ empirically, a $19.50\times$ speedup at $\kappa = 2000$; Table~\ref{tab:conditioned_bilinear}). (Allowing unequal stepsizes via Theorem~\ref{thm:hurwitz} improves this further to the optimal $O(\kappa\log(1/\epsilon))$ bilinear rate.)
 \end{corollary}
 
 Table~\ref{tab:mellin_summary} collects the numerical verification of Theorems~\ref{thm:mellin_master} and \ref{thm:eg_scaling} across Extragradient ratios and multi-stage extensions, and Figure~\ref{fig:spectral_structure} visualizes the resulting equioscillating spectral profile and self-similar $h^{-3/2}$ stepsize distribution.
@@ -479,7 +544,7 @@ EG $r = 0.50$ & $0.64940$ & $1.53989$ & $1.53936$ & $0.27979$ & $0.51403$ ($1.84
 EG $r = 0.75$ & $0.69940$ & $1.42980$ & $1.42920$ & $0.34514$ & $0.70558$ ($2.04\times$) & $1.306 \times 10^{-5}$ & --- \\
 \textbf{Equal EG ($r = 1.00$)} & $\mathbf{0.75000}$ ($3/4$) & $\mathbf{1.33333}$ ($4/3$) & $\mathbf{1.33297}$ & $0.43416$ & $\mathbf{1.01034}$ ($\mathbf{2.33\times}$) & $\mathbf{2.167 \times 10^{-5}}$ & $\mathbf{4.18\times}$ ($6.64\times$ @ $16\text{K}$) \\
 EG $r = 1.25$ & $0.80340$ & $1.24471$ & $1.24345$ & $0.57073$ & $1.58369$ ($2.77\times$) & $7.278 \times 10^{-5}$ & --- \\
-EG $r = 1.50$ & $0.86143$ & $1.16086$ & $1.16178$ & $0.80414$ & $2.92126$ ($3.63\times$) & $2.722 \times 10^{-4}$ & --- \\
+EG $r = 1.50$ & $0.86143$ & $1.16086$ & $1.16178$ & $0.82351$ & $2.99161$ ($3.63\times$) & $2.722 \times 10^{-4}$ & --- \\
 \midrule
 3-Stage EG ($1{-}z{+}z^2{-}z^3$) & $0.66667$ ($2/3$) & $1.50000$ ($3/2$) & $1.4948$ & --- & --- & $6.417 \times 10^{-7}$ & $\mathbf{87.3\times}$ \\
 Classical RK3 & $1.50000$ ($3/2$) & $0.66667$ ($2/3$) & $0.6661$ & --- & --- & $4.490 \times 10^{-3}$ & $\mathbf{1.76\times}$ (vs.\ $T^{-1/2}$) \\
@@ -506,14 +571,14 @@ When we drop the fixed-ratio constraint $\beta_t = r\alpha_t$ and allow arbitrar
 
 Our \textbf{Hurwitz Spectral Reflection Theorem} eliminates all negative stepsizes in three lines of algebra while \emph{strictly improving} convergence on every strictly monotone eigenmode.
 
-\begin{theorem}[Hurwitz Spectral Reflection Theorem; Lean~4 Verified]
+\begin{theorem}[Hurwitz Spectral Reflection Theorem; Core Algebraic Identity Lean~4 Verified]
 \label{thm:hurwitz}
-Let $P(s) = \prod_{k=1}^{2T} (1 - s/r_k)$ be any real polynomial with $P(0)=1$ and $\RePart(r_k) \ne 0$ for all $k$. Define its Hurwitz reflection
+Let $P(s) = \prod_{k=1}^{2T} (1 - s/r_k)$ be any real polynomial with $P(0)=1$ and $\RePart(r_k) \ne 0$ for all $k$. Define its reflection into the open right half-plane
 \[
   \widetilde{P}(s) := \prod_{k=1}^{2T} \left(1 - \frac{s}{\tilde{r}_k}\right),
   \qquad \tilde{r}_k := \abs{\RePart(r_k)} + i\,\ImPart(r_k).
 \]
-Then:
+(\emph{Terminology convention:} in control theory, a Hurwitz polynomial has all roots in $\RePart(s) < 0$; here we follow optimization-operator sign convention for $z_{t+1} = (I - h A)z_t$ with $\RePart(\sigma(A)) \ge 0$, so $\widetilde{P}$ is Hurwitz in $-s$, i.e.\ anti-Hurwitz with all roots in $\RePart(s) > 0$.) Then:
 \begin{enumerate}[label=(\arabic*),leftmargin=1.8em,itemsep=0.25em]
   \item $\widetilde{P}(s)$ is a real Hurwitz polynomial (all roots lie in $\RePart(s) > 0$) and factors into $T$ memoryless Extragradient steps $\prod_{t=0}^{T-1}(1 - \beta_t s + \alpha_t\beta_t s^2)$ with \textbf{strictly positive stepsizes} $\alpha_t > 0$ and $\beta_t > 0$.
   \item For every $s = x + iy \in \C$ with $x = \RePart(s) \ge 0$,
@@ -541,22 +606,22 @@ Whenever $x = \RePart(s) \ge 0$, $4ax \ge 0$, so dividing by $\abs{r}^2 = \abs{\
 
 \begin{corollary}[De-Anchoring Optimal Minimax Methods]
 \label{cor:deanchor}
-Applying Theorem~\ref{thm:hurwitz} to the degree-$2T$ polynomial $P_{2T}^{\mathrm{EAG}}(s)$ of Yoon--Ryu's Anchored Extragradient \citep{yoon2021accelerated} (Algorithm~\ref{alg:hurwitz_eg}) yields a strictly positive, zero-memory, zero-anchoring Extragradient schedule achieving zero-log $O(1/T^2)$ convergence across all of $\HDisk_L$, while exponentially dominating Anchored EAG on strictly monotone components ($\RePart(s) > 0$).
+Applying Theorem~\ref{thm:hurwitz} to the degree-$2T$ polynomial $P_{2T}^{\mathrm{EAG}}(s)$ of Yoon--Ryu's Anchored Extragradient \citep{yoon2021accelerated} (Algorithm~\ref{alg:hurwitz_eg}) yields a strictly positive, zero-memory, zero-anchoring Extragradient schedule achieving zero-log $O(1/T^2)$ convergence across all of $\HDisk_L$ (and hence all linear monotone $L$-Lipschitz operators via \eqref{eq:crouzeix_palencia}), while exponentially dominating Anchored EAG on strictly monotone components ($\RePart(s) > 0$). Specifically, direct eigensolve confirms $\min_k \abs{\RePart(r_k)} > 0$ for both EAG-C($0.5$) and EAG-V across all $T \le 512$ (e.g.\ $1.11\times 10^{-4}$ and $1.92\times 10^{-4}$ at $T=512$). Moreover, for arbitrary $T \ge 1$, if any root ever satisfied $\RePart(r_k) = 0$, perturbing $\tilde{r}_k = \varepsilon + i\ImPart(r_k)$ with arbitrarily small $\varepsilon > 0$ preserves strictly positive stepsizes $(\alpha_t, \beta_t > 0)$ while achieving $\sup_{\HDisk_1}\abs{s\widetilde{P}_\varepsilon(s)} \le (1 + \delta)\sup_{\HDisk_1}\abs{s P_{2T}^{\mathrm{EAG}}(s)}$ for any $\delta > 0$.
 \end{corollary}
 
 \begin{algorithm}[t]
 \caption{Hurwitz-Reflected Unanchored $O(1/T^2)$ Extragradient Schedule}
 \label{alg:hurwitz_eg}
 \begin{algorithmic}[1]
-\Require Horizon $T \ge 1$, EAG variant (EAG-C($0.5$) or EAG-V \citep{yoon2021accelerated}).
-\State Form the $2T \times 2T$ sparse generalized eigenvalue pencil $(B, A)$ encoding the EAG recurrence $z_{k+1} = (1 - \gamma_k)z_k + \gamma_k z_0 - \eta_k A\big((1-\gamma_k)z_k + \gamma_k z_0 - \eta_k A z_k\big)$ and extract all $2T$ roots $\{r_1,\dots,r_{2T}\}$ of $P_{2T}^{\mathrm{EAG}}(s) = 0$ to $\sim 10^{-14}$ precision.
+\Require Horizon $T \ge 1$, EAG variant (EAG-C($0.5$) or EAG-V \citep{yoon2021accelerated}, with $\gamma_k = \frac{1}{k+2}$ and step sizes $\eta_k > 0$).
+\State Form the explicit sparse $2T \times 2T$ matrix $A_{\mathrm{eig}} := -D_\eta^{-1} M_0$, where $D_\eta = \operatorname{diag}(\eta_0,\eta_0,\dots,\eta_{T-1},\eta_{T-1})$ and $M_0$ encodes the EAG state recurrence $q_k = \gamma_k p_0 + (1-\gamma_k)p_k - \eta_k s p_k$, $p_{k+1} = \gamma_k p_0 + (1-\gamma_k)p_k - \eta_k s q_k$ ($0 \le k < T$, $p_T = 0$): for each $k$, row $2k$ has $(M_0)_{2k,0} = -\gamma_k$, $(M_0)_{2k,2k} \mathrel{+}= -(1-\gamma_k)$, $(M_0)_{2k,2k+1} = 1$, and row $2k+1$ has $(M_0)_{2k+1,0} = -\gamma_k$, $(M_0)_{2k+1,2k} = -(1-\gamma_k)$, $(M_0)_{2k+1,2k+2} = 1$ (omitted at $k=T-1$). Extract all $2T$ eigenvalues $\{r_1,\dots,r_{2T}\}$ of $A_{\mathrm{eig}}$ ($O(T^3)$ offline cost, $\sim 10^{-14}$ precision).
 \State Reflect left-half-plane roots: $\tilde{r}_k \leftarrow \abs{\RePart(r_k)} + i\,\ImPart(r_k)$ for $k = 1,\dots,2T$.
 \State Pair conjugate and real roots to form $T$ strictly positive pairs $(\alpha_t, \beta_t)$ via $\beta_t = \frac{2\RePart(\tilde{r}_t)}{\abs{\tilde{r}_t}^2}$, $\alpha_t = \frac{1}{2\RePart(\tilde{r}_t)}$ (for conjugate pairs) and $\beta_t = \tilde{r}_1^{-1} + \tilde{r}_2^{-1}$, $\alpha_t = (\tilde{r}_1 + \tilde{r}_2)^{-1}$ (for real pairs).
 \State Sort pairs by product $\alpha_t \beta_t$ and permute via van der Corput / Lebedev--Finogenov bit-reversal (Section~\ref{sec:stability}).
 \end{algorithmic}
 \end{algorithm}
 
-Table~\ref{tab:hurwitz} reports the exact verification of Algorithm~\ref{alg:hurwitz_eg} through $T = 512$ alongside the unconstrained positive-stepsize LP lower benchmark. Whereas Anchored EAG is capped at $O(1/T^2)$ even on strongly monotone eigenmodes because anchoring pulls iterates back to $z_0$ at rate $O(1/T)$, Hurwitz-Reflected Unanchored EG achieves a $9.03 \times 10^{14}\times$ improvement at $s = 0.5$ ($T=512$) and $3{,}343\times$ on our 200D strictly monotone QP benchmark (Section~\ref{sec:benchmarks}).
+Table~\ref{tab:hurwitz} reports the exact verification of Algorithm~\ref{alg:hurwitz_eg} through $T = 512$ (where the offline $O(T^3)$ eigensolve of $A_{\mathrm{eig}} \in \R^{2T\times 2T}$ remains fast; scaling to $T \gg 10^3$ would require structured/sparse rootfinders) alongside the unconstrained positive-stepsize LP lower benchmark. Whereas Anchored EAG is capped at $O(1/T^2)$ even on strongly monotone eigenmodes because anchoring pulls iterates back to $z_0$ at rate $O(1/T)$, Hurwitz-Reflected Unanchored EG achieves a $9.03 \times 10^{14}\times$ improvement over EAG-C at $s = 0.5$ ($T=512$) and $3{,}343\times$ over EAG-V on our 200D strictly monotone QP benchmark (though Constant EG and Mellin $r=1$ remain much faster there; Section~\ref{sec:benchmarks}).
 
 \begin{table}[t]
 \centering
@@ -585,7 +650,7 @@ $T$ & \shortstack{LHP Roots\\(EAG-C)} & \shortstack{$\min \alpha_t$\\(C0.5)} & \
 
 Table~\ref{tab:hurwitz} shows an $11.4\times$ constant gap between Hurwitz-Reflected EAG-C($0.50$) ($T^2 V_{\HDisk_1} = 15.79$) and the unconstrained positive-stepsize LP ($1.385$). We narrow this gap via two complementary constructions (Table~\ref{tab:hurwitz_tight} and Figure~\ref{fig:nonsmooth_tight}(c)):
 \begin{enumerate}[leftmargin=1.5em,itemsep=0.25em]
-  \item \textbf{Direct Arnoldi-Minimax Complex LP + Hurwitz Reflection ($T = 2,\dots,32$):} We construct a real orthonormal polynomial basis on the conjugate-symmetric boundary of $\HDisk_1$ via Arnoldi iteration (maintaining condition number $\approx 1$ where monomial and Chebyshev bases ill-condition exponentially), solve the linearized complex minimax LP $\min_{P(0)=1}\max_{s\in\partial\HDisk_1}\abs{s P_{2T}(s)}$ over $M$ angular directions, extract roots from the Hessenberg colleague pencil, and apply Theorem~\ref{thm:hurwitz}. This yields strictly positive unanchored EG schedules achieving $T^2 V_{\HDisk_1} = \mathbf{1.400}$ at $T=8$, $\mathbf{1.596}$ at $T=16$ (within $1.15\times$ of the unconstrained positive LP $1.385$, and $9.9\times$ tighter than EAG-C($0.50$)!), and $\mathbf{1.819}$ at $T=24$.
+  \item \textbf{Direct Arnoldi-Minimax Complex LP + Hurwitz Reflection ($T = 2,\dots,32$):} We construct a real orthonormal polynomial basis on the conjugate-symmetric boundary of $\HDisk_1$ via Arnoldi iteration (maintaining condition number $\approx 1$ where monomial and Chebyshev bases ill-condition exponentially), solve the linearized complex minimax LP $\min_{P(0)=1}\max_{s\in\partial\HDisk_1}\abs{s P_{2T}(s)}$ over $M$ angular directions, extract roots from the Hessenberg colleague pencil, and apply Theorem~\ref{thm:hurwitz}. This yields strictly positive unanchored EG schedules achieving $T^2 V_{\HDisk_1} = \mathbf{1.400}$ at $T=8$, $\mathbf{1.596}$ at $T=16$ (within $1.15\times$ of the unconstrained positive LP $1.385$, and $9.9\times$ tighter than EAG-C($0.50$)), and $\mathbf{1.819}$ at $T=24$. At $T=32$, numerical ill-conditioning of the high-degree complex LP and colleague eigensolve causes $T^2 V_{\HDisk_1}$ to degrade to $2.654$ (with $\alpha_{\max} = 5851.8$), highlighting the practical conditioning limit of direct polynomial LP solvers at higher degrees.
   \item \textbf{Tuned High-Stepsize Hurwitz-Reflected EAG-C($\alpha$) ($T \le 512$):} For large horizons requiring zero LP solve, increasing the EAG-C base stepsize from $\alpha = 0.50$ to $\alpha \in \{0.75, 0.88, 0.94\}$ prior to root reflection preserves stability on $\HDisk_1$ while reducing $T^2 V_{\HDisk_1}(512)$ by $\mathbf{3.54\times}$, from $15.786$ down to $\mathbf{4.465}$ ($3.22\times$ from the unconstrained LP $1.385$).
 \end{enumerate}
 
@@ -623,26 +688,26 @@ $T$ & LHP Roots & $T^2 V_{\HDisk_1}$ & $[\alpha_{\min},\,\alpha_{\max}]$ & $T$ &
 \section{Exact Impossibility of Stepsize Hedging for Krasnosel'skii--Mann and Cocoercive Iterations}
 \label{sec:km_impossibility}
 
-Many industrial operator-splitting solvers---including ADMM, Douglas--Rachford splitting, and Chambolle--Pock PDHG---reduce to the Krasnosel'skii--Mann (KM) iteration \citep{mann1953mean,krasnoselskii1955two}:
+Many industrial operator-splitting solvers---including ADMM, Douglas--Rachford splitting, and Chambolle--Pock PDHG with fixed proximal/penalty parameters---reduce to the Krasnosel'skii--Mann (KM) iteration \citep{mann1953mean,krasnoselskii1955two}:
 \begin{equation}
-  x_{t+1} = (1 - \alpha_t) x_t + \alpha_t T(x_t),
+  x_{t+1} = (1 - \alpha_t) x_t + \alpha_t \mathcal{T}(x_t),
   \label{eq:km_iter}
 \end{equation}
-where $T : \Hilb \to \Hilb$ is nonexpansive, or equivalently forward iteration $x_{t+1} = x_t - \alpha_t F(x_t)$ on the $\frac{1}{2}$-cocoercive operator $F = I - T$. In stark contrast to symmetric gradients and 2-stage Extragradient, stepsize hedging is \emph{completely impossible} for \eqref{eq:km_iter}.
+where $\mathcal{T} : \Hilb \to \Hilb$ is a fixed nonexpansive operator on a Hilbert space $\Hilb$, or equivalently forward iteration $x_{t+1} = x_t - \alpha_t F(x_t)$ on the $\frac{1}{2}$-cocoercive operator $F = I - \mathcal{T}$ (for a firmly nonexpansive resolvent $J = \frac{1}{2}(I + \mathcal{T})$, $\alpha_t = \frac{1}{2}$ in \eqref{eq:km_iter} corresponds to unrelaxed $\rho_t = 1$ in $x_{t+1} = (1-\rho_t)x_t + \rho_t J x_t$). Sharp non-accelerated KM and general fixed-point complexity bounds in normed and Hilbert spaces have been analyzed in \citet{bravo2018sharp,gu2020tight,park2022exact,contreras2023optimal}. In stark contrast to symmetric gradients and 2-stage Extragradient, stepsize hedging over real relaxation weights $(\alpha_t)$ is \emph{completely impossible} for \eqref{eq:km_iter}.
 
-\begin{theorem}[Impossibility of Stepsize Hedging for KM / Cocoercive Iterations; Lean~4 Verified]
+\begin{theorem}[Impossibility of Stepsize Hedging for KM / Cocoercive Iterations; Core Spectral Identity Lean~4 Verified]
 \label{thm:km_impossibility}
 For every horizon $T \ge 1$ and every real stepsize sequence $(\alpha_0,\dots,\alpha_{T-1}) \in \R^T$ (explicitly allowing arbitrary overrelaxation $\alpha_t > 1$ and negative steps $\alpha_t < 0$),
 \begin{equation}
-  \sup_{T\text{ nonexpansive},\; x_0 \ne x^*} \frac{\norm{x_T - T(x_T)}^2}{\norm{x_0 - x^*}^2}
+  \sup_{\mathcal{T}\text{ nonexpansive},\; x_0 \ne x^*} \frac{\norm{x_T - \mathcal{T}(x_T)}^2}{\norm{x_0 - x^*}^2}
   \;\ge\; \frac{4}{T+1}\left(1 - \frac{1}{T+1}\right)^T,
   \label{eq:km_lb}
 \end{equation}
-with strict inequality on 2D orthogonal rotations whenever there exists $t$ with $\alpha_t \ne \frac{1}{2}$.
+with strict inequality on 2D orthogonal rotations whenever there exists $t$ with $\alpha_t \ne \frac{1}{2}$. Combined with the matching Hilbert-space upper bound of \citet{gu2020tight} for the proximal point iteration $x_{t+1} = J_A(x_t) = \frac{1}{2}(x_t + \mathcal{T}(x_t))$ (i.e.\ $\alpha_t \equiv \frac{1}{2}$), constant $\alpha_t \equiv \frac{1}{2}$ is \emph{globally minimax optimal} over all (linear and nonlinear) nonexpansive operators in Hilbert space.
 \end{theorem}
 
 \begin{proof}
-Consider the family of 2D orthogonal rotations $T_\theta(x) = R_\theta x$ ($\theta \in [0, 2\pi]$), which are linear isometries (hence nonexpansive with fixed point $x^* = 0$). Writing $c = \cos\theta$, $s = \sin\theta$, and $u = \sin^2(\theta/2) = \frac{1-c}{2} \in [0,1]$, each step multiplies $x_t$ by the complex eigenvalue $(1 - \alpha_t) + \alpha_t e^{i\theta}$, whose squared modulus satisfies the exact algebraic identity
+Consider the family of 2D orthogonal rotations $\mathcal{T}_\theta(x) = R_\theta x$ ($\theta \in [0, 2\pi]$), which are linear isometries (hence nonexpansive with fixed point $x^* = 0$). Writing $c = \cos\theta$, $s = \sin\theta$, and $u = \sin^2(\theta/2) = \frac{1-c}{2} \in [0,1]$, each step multiplies $x_t$ by the complex eigenvalue $(1 - \alpha_t) + \alpha_t e^{i\theta}$, whose squared modulus satisfies the exact algebraic identity
 \[
   \abs{(1 - \alpha_t) + \alpha_t e^{i\theta}}^2 = \big((1-\alpha_t) + \alpha_t c\big)^2 + (\alpha_t s)^2 = 1 - 2\alpha_t(1-\alpha_t)(1-c) = 1 - 4\alpha_t(1-\alpha_t) u.
 \]
@@ -654,11 +719,15 @@ so $1 - 4\alpha_t(1-\alpha_t) u \ge 1 - u \ge 0$, with strict inequality wheneve
 \[
   4u \prod_{t=0}^{T-1}\big(1 - 4\alpha_t(1-\alpha_t)u\big) \;\ge\; 4u(1-u)^T \qquad \forall u \in [0,1].
 \]
-Evaluating at the maximizer $u^* = \frac{1}{T+1} \in (0,1)$ gives \eqref{eq:km_lb}, which is asymptotically $\frac{4}{eT}$. (Formalized as \texttt{km\_rotation\_identity}, \texttt{km\_factor\_ge}, \texttt{km\_prod\_lower\_bound}, and \texttt{km\_impossibility\_bound} in \texttt{lean/MellinHedging.lean}.)
+Evaluating at the maximizer $u^* = \frac{1}{T+1} \in (0,1)$ gives \eqref{eq:km_lb}, which is asymptotically $\frac{4}{eT}$. Conversely, since any nonexpansive $\mathcal{T}$ on a Hilbert space has firmly nonexpansive average $J = \frac{1}{2}(I + \mathcal{T}) = (I + A)^{-1}$ for a maximally monotone operator $A$, \citet[Theorem~4.1]{gu2020tight} proves the exact matching upper bound
+\[
+  \norm{x_T - \mathcal{T}(x_T)}^2 = 4\norm{x_T - J(x_T)}^2 \;\le\; \frac{4}{T+1}\left(1 - \frac{1}{T+1}\right)^T \norm{x_0 - x^*}^2
+\]
+for $\alpha_t \equiv \frac{1}{2}$ (Lean~4 algebraic core: Table~\ref{tab:lean_audit}).
 \end{proof}
 
-\begin{remark}[Why Symmetry Is Strictly Necessary for Single-Step Hedging]
-Every gradient $\nabla f$ of an $L$-smooth convex function is $\frac{1}{L}$-cocoercive, yet stepsize hedging accelerates $\nabla f$ to $O(T^{-1.2716})$ \citep{altschuler2023silver2} while failing completely for general $\frac{1}{L}$-cocoercive operators. Geometrically, once eigenvalues leave the real segment $[0,L]$ and fill the cocoercivity disk $\abs{z - L/2} \le L/2$, a real linear factor $1 - h_t z$ with $h_t > 2/L$ or $h_t < 0$ pushes its root outside the disk, which \emph{strictly increases} $\abs{1 - h_t z}$ at every boundary point of the disk. Extragradient overcomes this obstruction because its 2-stage quadratic factor $1 - \beta_t s + \alpha_t\beta_t s^2$ creates a complex-conjugate root pair that contracts along the imaginary axis while staying bounded on $\HDisk_1$.
+\begin{remark}[Scope on Operator Splitting and Why Symmetry Is Necessary]
+Theorem~\ref{thm:km_impossibility} rules out accelerating a \emph{fixed} nonexpansive operator $\mathcal{T}$ via time-varying relaxation weights $(\alpha_t)$ (it does not rule out varying proximal/penalty/primal-dual step sizes $(\rho_t, \tau_t, \sigma_t)$ in ADMM, DRS, or PDHG, which change the underlying operator $\mathcal{T}_t$ across iterations). Geometrically, every gradient $\nabla f$ of an $L$-smooth convex function is $\frac{1}{L}$-cocoercive, yet stepsize hedging accelerates $\nabla f$ to $O(T^{-1.2716})$ \citep{altschuler2023silver2} while failing completely for general $\frac{1}{L}$-cocoercive operators: once eigenvalues leave the real segment $[0,L]$ and fill the cocoercivity disk $\abs{z - L/2} \le L/2$, a real linear factor $1 - h_t z$ with $h_t > 2/L$ or $h_t < 0$ pushes its root outside the disk and \emph{strictly increases} $\abs{1 - h_t z}$ at every boundary point of the disk. Extragradient overcomes this obstruction because its 2-stage quadratic factor $1 - \beta_t s + \alpha_t\beta_t s^2$ creates a complex-conjugate root pair that contracts along the imaginary axis while staying bounded on $\HDisk_1$.
 \end{remark}
 
 % =========================================================================
@@ -703,11 +772,11 @@ Leja / Lebedev bit-reversal   & $\mathbf{4.624 \times 10^{-5}}$ & $\mathbf{1.000
 
 Algorithms~\ref{alg:mellin_eg} and \ref{alg:hurwitz_eg} require specifying the iteration horizon $T$ in advance. To eliminate this requirement without sacrificing float64 stability, we construct an \textbf{Anytime Doubling-Trick Mellin $r=1$ Schedule} (Algorithm~\ref{alg:anytime_mellin}) that runs independent quantile blocks of exponentially growing length $B_m = \lfloor B_0 \gamma^m \rfloor$ (default $B_0 = 32$, $\gamma = 2$) with Lebedev--Finogenov bit-reversal applied inside each block.
 
-Because every individual Mellin $r=1$ quantile block $B_m \in \{16, 32, \dots, 4096\}$ is \emph{strictly nonexpansive} across the entire monotone half-disk ($\max_{s\in\HDisk_1}\abs{P_{B_m}(s)}^2 = 1.000000$), concatenating blocks cannot amplify any eigenmode: at any epoch end $t_M = \sum_{m=0}^{M} B_m \le 2 B_M$,
+Numerically, every individual Mellin $r=1$ quantile block $B_m \in \{16, 32, \dots, 4096\}$ is \emph{nonexpansive} across the entire monotone half-disk ($\max_{s\in\HDisk_1}\abs{P_{B_m}(s)}^2 = 1.000000$, attained at $s=0$), and bit-reversal within the active block preserves unit prefix norm ($\max_{t \le 8192}\sup_{s\in\HDisk_1}\abs{P_{\le t}(s)} = 1.0000$); proving block nonexpansiveness and unit prefix norm analytically for all $m \ge 1$ remains an open technical step. Under block nonexpansiveness, concatenating blocks cannot amplify any eigenmode: at any epoch end $t_M = \sum_{m=0}^{M} B_m \le 2 B_M$,
 \[
   \sup_{s \in \HDisk_1}\abs{s \prod_{m=0}^M P_{B_m}(s)}^2 \;\le\; \sup_{s \in \HDisk_1}\abs{s P_{B_M}(s)}^2 \;\le\; \Cdisc(1)\, B_M^{-4/3} \;\le\; 2^{4/3}\Cdisc(1)\, t_M^{-4/3},
 \]
-and bit-reversal within the active block preserves unit prefix norm ($\max_{t \le 8192}\sup_{s\in\HDisk_1}\abs{P_{\le t}(s)} = 1.0000$) even at arbitrary mid-epoch stopping times. Across all probed mid-epoch and epoch-end horizons up to $t = 8{,}192$, Algorithm~\ref{alg:anytime_mellin} satisfies $t^{4/3} V_{\HDisk_1}(t) \le \mathbf{3.232}$ ($\le 3.136$ at epoch ends and everywhere under balanced interleaving)---only a $1.46\times$ constant overhead versus fixed-$T$ Mellin ($2.162$) while outperforming Constant EG by $4.71\times$ on $\HDisk_1$ at $t=8{,}192$. Empirical results in Table~\ref{tab:anytime_mellin} and Figure~\ref{fig:nonlinear_anytime}(c) confirm that anytime Mellin preserves the $T^{-4/3}$ slope on 400D bilinear games ($1.340$ vs.\ fixed $1.390$, with strictly lower peak norm $\max\norm{z_t} = 1.000$ vs.\ $7.39$) and beats both Constant EG and Anchored EAG-V on 80D non-smooth projection-rotation ($R=0.10$).
+while at an arbitrary mid-epoch stopping time $t \in (t_{M-1}, t_M)$ (where $t < 4 B_{M-1}$), unit prefix norm of the active block gives $\sup_{\HDisk_1}\abs{s P_{\le t}(s)}^2 \le \sup_{\HDisk_1}\abs{s P_{B_{M-1}}(s)}^2 \le 4^{4/3}\Cdisc(1)\, t^{-4/3} \approx 6.35\,\Cdisc(1)\, t^{-4/3}$. In practice, across all probed mid-epoch and epoch-end horizons up to $t = 8{,}192$, Algorithm~\ref{alg:anytime_mellin} satisfies the much tighter bound $t^{4/3} V_{\HDisk_1}(t) \le \mathbf{3.232}$ ($\le 3.136$ at epoch ends)---only a $1.46\times$ constant overhead versus fixed-$T$ Mellin ($2.162$) while outperforming Constant EG by $4.71\times$ on $\HDisk_1$ at $t=8{,}192$. Empirical results in Table~\ref{tab:anytime_mellin} and Figure~\ref{fig:nonlinear_anytime}(c) confirm that anytime Mellin preserves the $T^{-4/3}$ slope on 400D bilinear games ($1.340$ vs.\ fixed $1.390$, matching fixed-$T$ bit-reversal's unit peak norm $\max\norm{z_t} = 1.000$) and beats both Constant EG and Anchored EAG-V on 80D non-smooth projection-rotation ($R=0.10$).
 
 \begin{algorithm}[t]
 \caption{Anytime Doubling-Trick Mellin $r=1$ Extragradient (Unknown Horizon $T$)}
@@ -744,7 +813,7 @@ Max prefix amplitude $\max_{t\le 8192}\abs{P_{\le t}}$ & $1.000$ & $1.000$ (bit-
 \midrule
 400D Bilinear ($\kappa=10^4$), $t=4096$ & $2.024 \times 10^{-5}$ & $4.137 \times 10^{-6}$ & $\mathbf{5.256 \times 10^{-6}}$ & $5.593 \times 10^{-6}$ \\
 400D Bilinear empirical slope ($t=64\text{--}4096$) & $1.058$ & $1.390$ & $\mathbf{1.340}$ & $1.324$ \\
-400D Bilinear $\max_t \norm{z_t}$ ($t=4096$) & $1.000$ & $7.388$ (balanced) & $\mathbf{1.000}$ (bit-rev.) & $\mathbf{1.000}$ \\
+400D Bilinear $\max_t \norm{z_t}$ ($t=4096$) & $1.000$ & $\mathbf{1.000}$ (bit-rev.) / $7.388$ (bal.) & $\mathbf{1.000}$ (bit-rev.) & $\mathbf{1.000}$ \\
 \midrule
 80D Proj-Rot ($R=0.10$), $t=512$ ($\max\norm{z_t}$) & $3.568 \times 10^{-5}$ ($1.00$) & $1.393 \times 10^{-5}$ ($1.00$) & $\mathbf{2.321 \times 10^{-5}}$ ($\mathbf{1.00}$) & $2.365 \times 10^{-5}$ ($1.00$) \\
 200D Pseudo-Huber ($\epsilon=0.05$), $t=512$ & $1.195 \times 10^{-17}$ & $1.037 \times 10^{-21}$ & $\mathbf{2.015 \times 10^{-21}}$ & $2.586 \times 10^{-21}$ \\
@@ -768,7 +837,7 @@ We benchmark Constant EG ($h = 1/\sqrt{2}$), Mellin $r=1$ EG (Algorithm~\ref{alg
   \item \textbf{200D Convex-Concave QP Saddle Points:} $F(x,y) = (Px + Ay, -A^\top x + Qy)$ normalized by $\norm{M}_2$, tested in a \emph{mixed $\HDisk_1$} regime (half of the eigenvalues of $P,Q$ equal to $0$, half in $[10^{-2}, 0.5]$) and a \emph{strictly monotone} regime ($\sigma(P),\sigma(Q) \subset [0.05, 0.6]$).
 \end{enumerate}
 
-As reported in Table~\ref{tab:linear_bench} and Figure~\ref{fig:benchmarks}, empirical log-log slopes on the 400D $\kappa=10^4$ bilinear game closely track Theorem~\ref{thm:mellin_master} ($1.058$ for constant EG, $1.390$ for Mellin $r=1$, $1.511$ for Mellin $r=0.5$, and $1.863$ for Hurwitz-Reflected EG). On the 200D strictly monotone QP at $T=512$, removing the anchor allows Hurwitz-Reflected EG to outperform Anchored EAG-V by \textbf{$3{,}343\times$}, while Mellin $r=1$ reaches $1.395 \times 10^{-22}$ ($3{,}493\times$ better than Constant EG and $1.43 \times 10^{17}\times$ better than EAG-V).
+As reported in Table~\ref{tab:linear_bench} and Figure~\ref{fig:benchmarks}, empirical log-log slopes on the 400D $\kappa=10^4$ bilinear game closely track Theorem~\ref{thm:mellin_master} ($1.058$ for constant EG, $1.390$ for Mellin $r=1$, $1.511$ for Mellin $r=0.5$, and $1.863$ for Hurwitz-Reflected EG). On the 200D strictly monotone QP at $T=512$ (a non-normal operator covered by \eqref{eq:crouzeix_palencia}), removing the anchor allows Hurwitz-Reflected EG ($5.960\times 10^{-9}$) to outperform Anchored EAG-V ($1.993\times 10^{-5}$) by \textbf{$3{,}343\times$}; at the same time, we transparently note that plain Constant EG ($4.872\times 10^{-19}$) and Mellin $r=1$ ($1.395\times 10^{-22}$) both beat Hurwitz-Reflected EG by $> 10^{10}\times$ on this strongly monotone instance, because strong monotonicity yields fast linear contraction for moderate steps whereas Hurwitz-Reflected EAG's extreme $\alpha_{\max} = 4491.5$ overshoots strongly monotone modes.
 
 \begin{table}[t]
 \centering
@@ -785,7 +854,7 @@ As reported in Table~\ref{tab:linear_bench} and Figure~\ref{fig:benchmarks}, emp
 Empirical Slope ($\kappa=10^4$)         & $1.058$ (th.\ $1.00$)  & $\mathbf{1.390}$ ($1.33$) & $\mathbf{1.511}$ ($1.54$) & $\mathbf{1.863}$ ($2.00$) & $1.841$ ($2.00$) \\
 \midrule
 200D Mixed $\HDisk_1$ QP, $T=512$       & $4.159 \times 10^{-5}$ & $3.608 \times 10^{-5}$ & --- & $\mathbf{1.158 \times 10^{-5}}$ & $2.473 \times 10^{-5}$ \\
-200D Strictly Monotone QP, $T=512$      & $4.872 \times 10^{-19}$ & $\mathbf{1.395 \times 10^{-22}}$ & --- & $\mathbf{5.960 \times 10^{-9}}$ & $1.993 \times 10^{-5}$ \\
+200D Strictly Monotone QP, $T=512$      & $4.872 \times 10^{-19}$ & $\mathbf{1.395 \times 10^{-22}}$ & --- & $5.960 \times 10^{-9}$ & $1.993 \times 10^{-5}$ \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -803,13 +872,13 @@ Empirical Slope ($\kappa=10^4$)         & $1.058$ (th.\ $1.00$)  & $\mathbf{1.39
 To probe general \emph{nonlinear} monotone $1$-Lipschitz operators, we use the Performance Estimation Problem (PEP) framework \citep{drori2014performance,taylor2017smooth,ryu2020operator}, imposing all pairwise monotonicity ($\inner{g_i - g_j}{z_i - z_j} \ge 0$) and $1$-Lipschitz ($\norm{g_i - g_j}^2 \le \norm{z_i - z_j}^2$) interpolation constraints across iterates and extrapolation points. Extending our initial $T \in \{16,32,64\}$ probe to $T \in \{16,24,32,48,64,96,128\}$ with a 5-stage penalty BLAS Burer--Monteiro adversary (strict feasibility $\mathrm{mv},\mathrm{lv} < 5\times 10^{-4}$), a $T=64$ tail-clipping sweep, and direct Dual PEP SDP optimization reveals three clear structural findings (Table~\ref{tab:gap2_scaling} and Figure~\ref{fig:nonlinear_anytime}(a--b)):
 \begin{enumerate}[leftmargin=1.5em,itemsep=0.25em]
   \item \textbf{Unclipped $h^{-3/2}$ Tails Suffer Growing 4D Mode Coupling (Not a Constant Factor):} During a long step $h_t > 1$, a 4D pairwise-monotone $1$-Lipschitz adversary transfers energy from a high-frequency 2D rotation plane ($\norm{F}/\norm{z} \approx 0.9$, amplified by $h_t^2$) into an orthogonal lower-frequency plane (Figure~\ref{fig:nonlinear}(a)). While individual horizons exhibit non-convex primal solver basin variance, the envelope of strictly feasible witnesses proves that the nonlinear-to-linear ratio $\mathrm{NL}_4(T)/V_{\mathrm{lin}}(T)$ does \emph{not} stay bounded near $2.5\times$: for unclipped Mellin $r=1$ ($h_{\max} \sim T^{2/3}$), it reaches $\mathbf{5.42\times}$ at $T=32$ ($T\cdot\mathrm{NL}_4 = 3.308$, $\mathrm{mv}=1.9\times 10^{-4}$) and $\mathbf{10.28\times}$ at $T=96$ ($T\cdot\mathrm{NL}_4 = 3.866$, $\mathrm{mv}=4.3\times 10^{-4}$), degrading pairwise PEP far worse than Constant EG's $0.74/T$.
-  \item \textbf{Sharp Tail-Clipping Threshold at $h_{\max} \approx 2.0$:} Sweeping $h_{\mathrm{cap}} \in [0.80, 3.81]$ on Mellin $r=1$ at $T=64$ (Figure~\ref{fig:nonlinear_anytime}(b)) exposes a clean regime boundary: for $h_{\mathrm{cap}} \le 2.0$, linear error $T\cdot V_{\mathrm{lin}}$ drops monotonically from $0.580$ to $0.501$ with zero detected 4D mode-coupling amplification ($\mathrm{NL}_4/V_{\mathrm{lin}} = 1.00\times$); above $h_{\mathrm{cap}} = 2.0$, 4D mode coupling switches on ($T\cdot\mathrm{NL}_4$ jumps to $0.672$ at $h_{\mathrm{cap}}=2.5$ and $0.727$ at $3.0$). Across seven structured families at $T=16, 32$, clipped Mellin ($h_{\max} = 1.75$) achieves the lowest minimax worst-case $\max(V_{\mathrm{lin}}, \mathrm{NL}_4)$ ($T\cdot\max = \mathbf{0.544}$ at $T=32$, $1.42\times$ better than Constant EG $h=1/\sqrt{2}$ at $0.775$ and $3.90\times$ better than unclipped Mellin at $2.119$), though any constant cap $h_{\max}$ reverts the asymptotic worst-case rate to $\Theta(1/T)$.
-  \item \textbf{Certified Dual PEP SDP Schedule Optimization ($T = 1,\dots,8$):} Using our HiGHS cutting-plane dual SDP solver, we recover exact constant-stepsize bounds ($T=1 \Rightarrow 0.750000$, $T=2 \Rightarrow 0.562500$, $T=4 \Rightarrow 0.345250$; Table~\ref{tab:pep_results}). Directly optimizing varying equal stepsizes yields only modest constant-factor gains over the best constant step: $+4.1\%$ at $T=4$ ($0.331025$ certified to $10^{-13}$ via unconstrained Nelder--Mead, $+3.43\%$ via a 3-parameter monotonic ramp $h=[0.658, 0.711, 0.764, 0.817]$; approximate cutting-plane bounds at $T=6,8$ with residual minimum eigenvalues $-4.2\times 10^{-2}, -1.5\times 10^{-2}$ likewise stay within $\pm 3.4\%$ of constant steps). Conversely, Hurwitz-Reflected EAG degrades to $1.12084$ at $T=4$. Thus, beating $O(1/T)$ over \emph{all} nonlinear monotone $1$-Lipschitz operators in pairwise PEP remains open, and we make no claim of $o(1/T)$ worst-case nonlinear rates.
+  \item \textbf{Sharp Tail-Clipping Threshold at $h_{\max} \approx 2.0$:} Sweeping $h_{\mathrm{cap}} \in [0.80, 3.81]$ on Mellin $r=1$ at $T=64$ (Figure~\ref{fig:nonlinear_anytime}(b)) exposes a clean regime boundary: for $h_{\mathrm{cap}} \le 2.0$, linear error $T\cdot V_{\mathrm{lin}}$ drops monotonically from $0.580$ to $0.501$ with zero detected 4D mode-coupling amplification ($\mathrm{NL}_4/V_{\mathrm{lin}} = 1.00\times$); above $h_{\mathrm{cap}} = 2.0$, 4D mode coupling switches on monotonically ($T\cdot\mathrm{NL}_4$ rises to $0.672$ at $h_{\mathrm{cap}}=2.5$, $0.727$ at $3.0$, and $1.389$ ($3.43\times$) on the unclipped $3.81$ schedule). Across seven structured families at $T=16, 32$, clipped Mellin ($h_{\max} = 1.75$) achieves the lowest minimax worst-case $\max(V_{\mathrm{lin}}, \mathrm{NL}_4)$ ($T\cdot\max = \mathbf{0.544}$ at $T=32$, $1.42\times$ better than Constant EG $h=1/\sqrt{2}$ at $0.775$ and $3.90\times$ better than unclipped Mellin at $2.119$), though any constant cap $h_{\max}$ reverts the asymptotic worst-case rate to $\Theta(1/T)$.
+  \item \textbf{Certified Dual PEP SDP Schedule Optimization ($T = 1, 2, 4$):} Using our HiGHS cutting-plane dual SDP solver (enforcing strict PSD certification $\lambda_{\min} \ge -10^{-9}$), we recover exact constant-stepsize bounds ($T=1 \Rightarrow 0.750000$, $T=2 \Rightarrow 0.562500$, $T=4 \Rightarrow 0.345250$; Table~\ref{tab:pep_results}). Directly optimizing varying equal stepsizes at $T=4$ yields only a modest $+4.1\%$ constant-factor gain over the best constant step ($0.331025$ certified to $10^{-13}$ via unconstrained Nelder--Mead; $+3.43\%$ via a 3-parameter monotonic ramp $h=[0.658, 0.711, 0.764, 0.817]$, $\lambda_{\min} = -2.3\times 10^{-13}$; we omit $T \ge 6$ where limited cutting planes leave dual-infeasible negative eigenvalues). Conversely, Hurwitz-Reflected EAG degrades to $1.12084$ at $T=4$. Thus, beating $O(1/T)$ over \emph{all} nonlinear monotone $1$-Lipschitz operators in pairwise PEP remains open, and we make no claim of $o(1/T)$ worst-case nonlinear rates.
 \end{enumerate}
 
 \begin{table}[t]
 \centering
-\caption{Gap 2 nonlinear pairwise-PEP analysis: (left) 4D mode-coupling horizon scaling for Constant EG vs.\ unclipped and clipped Mellin $r=1$; (right) $T=64$ clipped-tail $h_{\max}$ threshold sweep showing mode-coupling onset above $h_{\max} = 2.0$. All $\mathrm{NL}_4$ entries satisfy strict pairwise feasibility ($\mathrm{mv},\mathrm{lv} < 5\times 10^{-4}$).}
+\caption{Nonlinear pairwise-PEP analysis: (left) 4D mode-coupling horizon scaling for Constant EG vs.\ unclipped and clipped Mellin $r=1$ (reporting the tightest strictly feasible primal lower-bound witness across runs); (right) $T=64$ clipped-tail $h_{\max}$ threshold sweep showing mode-coupling onset above $h_{\max} = 2.0$. All $\mathrm{NL}_4$ entries satisfy strict pairwise feasibility ($\mathrm{mv},\mathrm{lv} < 5\times 10^{-4}$).}
 \label{tab:gap2_scaling}
 \scriptsize
 \setlength{\tabcolsep}{3.2pt}
@@ -822,11 +891,11 @@ $T$ & Const ($0.707$) & Mellin Unclip. & Cap $1.5$ & Cap $2.5$ & $h_{\max}$ & $6
 24  & $0.839$ ($1.11\times$) & $0.719$ ($1.22\times$) & $0.719$ ($1.22\times$) & $0.719$ ($1.22\times$) & $1.10$ & $0.564$ & $0.564$ & $1.00\times$ \\
 32  & $0.774$ ($1.03\times$) & $\mathbf{3.308}$ ($\mathbf{5.42\times}$) & $0.577$ ($1.06\times$) & $1.699$ ($3.56\times$) & $1.50$ & $0.538$ & $0.538$ & $1.00\times$ \\
 48  & $0.759$ ($1.02\times$) & $1.158$ ($2.42\times$) & $0.583$ ($1.05\times$) & $0.901$ ($1.80\times$) & $\mathbf{2.00}$ & $0.501$ & $\mathbf{0.501}$ & $\mathbf{1.00\times}$ \\
-64  & $0.742$ ($1.00\times$) & $0.495$ ($1.22\times$)$^\dagger$ & $0.538$ ($1.00\times$) & $0.462$ ($1.00\times$) & $2.50$ & $0.462$ & $0.672$ & $1.46\times$ \\
+64  & $0.742$ ($1.00\times$) & $\mathbf{1.389}$ ($\mathbf{3.43\times}$) & $0.538$ ($1.00\times$) & $0.672$ ($1.46\times$) & $2.50$ & $0.462$ & $0.672$ & $1.46\times$ \\
 96  & $0.740$ ($1.00\times$) & $\mathbf{3.866}$ ($\mathbf{10.28\times}$) & $0.536$ ($1.00\times$) & $0.458$ ($1.00\times$) & $3.00$ & $0.434$ & $0.727$ & $1.67\times$ \\
-128 & $0.739$ ($1.00\times$) & $0.550$ ($1.55\times$)$^\dagger$ & $0.535$ ($1.00\times$) & $0.456$ ($1.00\times$) & $3.81$ & $0.405$ & $0.640$ & $1.58\times$ \\
+128 & $0.739$ ($1.00\times$) & $0.550$ ($1.55\times$)$^\dagger$ & $0.535$ ($1.00\times$) & $0.456$ ($1.00\times$) & $3.81$ & $0.405$ & $\mathbf{1.389}$ & $\mathbf{3.43\times}$ \\
 \bottomrule
-\multicolumn{9}{@{}l@{}}{\tiny $^\dagger$Non-convex 4D primal search is a lower bound on true PEP; other seeds at $T=64$ reached $T\cdot\mathrm{NL}_4 = 2.13$ ($5.27\times$).}
+\multicolumn{9}{@{}l@{}}{\tiny $^\dagger$Non-convex 4D primal search returns lower bounds on true pairwise PEP; at $T=128$, multi-seed optimization can find tighter basins.}
 \end{tabular}
 \end{table}
 
@@ -845,17 +914,18 @@ Because pairwise finite-point constraints do not guarantee existence of a smooth
   \item \textbf{80D Non-Smooth Projection-Rotation:} $F(z) = \frac{1}{2}(z - R_\theta \Pi_{B(0,R)}(z))$ across 40 decoupled 2D blocks with log-spaced angles $\theta_i \in [5\times 10^{-3}, \pi/2]$ and ball radius $R \in \{0.10, 0.25, 10.0\}$ ($\norm{z_0} = 1$; $R = 0.10$ has initial block norm $0.158 > R$, hitting the sharp non-smooth kink). Globally $1$-cocoercive.
   \item \textbf{200D Smooth Log-Cosh Minimax:} $F(x,y) = ((1-\epsilon)Ay + \epsilon\tanh(x),\; -(1-\epsilon)A^\top x + \epsilon\tanh(y))$ with $\norm{A}_2 = 1$, $\kappa(A)=10^3$, $\norm{z_0}=5$, $\epsilon \in \{0, 0.05, 0.20, 0.50\}$. Globally monotone and $1$-Lipschitz ($\norm{J_F(z)}_2 \le 1$ everywhere).
   \item \textbf{200D Smooth Pseudo-Huber Minimax:} Same bilinear coupling plus regularizer $\epsilon(\sqrt{u^2+1}-1)$, gradient $u/\sqrt{u^2+1}$ ($\norm{z_0}=4$, $\epsilon \in \{0.05, 0.25\}$). Globally monotone and $1$-Lipschitz.
-  \item \textbf{4D Explicit Global Mode-Coupled Cocoercive Operator:} For $(x_1, x_2) \in \R^2 \times \R^2$, let $P(x_1) = \Pi_{B(0,0.3)}(x_1)$, $Q(x_1) = x_1 - P(x_1)$, and $N(x_1,x_2) = (R_{1.4} P(x_1),\; (R_{0.05} x_2 + Q(x_1))/\sqrt{2})$, with $F(z) = \frac{1}{2}(z - N(z))$. By firm nonexpansiveness of $\Pi_B$, $N$ is provably globally $1$-Lipschitz ($\max\mathrm{Lip}(N)=0.9976$ over $5000$ random pairs), so $F$ is globally $1$-cocoercive and explicitly couples fast and slow orthogonal 2D planes.
+  \item \textbf{4D Permanently Coupled Smooth Cocoercive Operator:} For $(x_1, x_2) \in \R^2 \times \R^2$, let $O_\gamma = \begin{psmallmatrix} \cos\gamma\, I_2 & \sin\gamma\, I_2 \\ -\sin\gamma\, I_2 & \cos\gamma\, I_2 \end{psmallmatrix}$ ($\gamma = 0.25$), $N(x_1,x_2) = O_\gamma (R_{1.4}\tanh(x_1),\; R_{0.005} x_2)$, and $F(z) = \frac{1}{2}(z - N(z))$ starting from $z_0 = (3.5, 0, 3.5, 0)$ ($\norm{z_0} \approx 4.95$). Because $O_\gamma$ is orthogonal and $\tanh$ is $1$-Lipschitz, $N$ is provably globally $1$-Lipschitz ($\max\mathrm{Lip}(N) = 1.000000$ over $10{,}000$ random pairs), so $F$ is globally $1$-cocoercive and sustains permanent nonlinear cross-plane coupling all the way to $z^* = 0$.
 \end{enumerate}
 
-Table~\ref{tab:nonlinear_games} and Figure~\ref{fig:nonlinear}(b) reveal a clean empirical dichotomy: \textbf{Mellin Equal-Stepsize EG ($r=1$)} stays completely stable ($\max_t\norm{z_t} = 1.000$) and outperforms \emph{both} Constant EG and Anchored EAG-V on smooth and strongly nonlinear non-smooth games alike ($1.393\times 10^{-5}$ vs.\ $2.411\times 10^{-5}$ for EAG-V and $3.568\times 10^{-5}$ for Constant EG on 80D $R=0.10$ projection-rotation; $>11{,}500\times$ over Constant EG on 200D $\epsilon=0.05$ smooth minimax). By contrast, Hurwitz-Reflected EG dominates EAG-V by $>500\times$ on smooth nonlinear minimax games, but diverges on the hard non-smooth projection kink ($R=0.10$) because its extreme extrapolation steps ($\alpha_{\max} \approx 4491$) jump far outside the projection ball.
+Table~\ref{tab:nonlinear_games} and Figure~\ref{fig:nonlinear}(b) reveal a clean empirical picture: \textbf{Mellin Equal-Stepsize EG ($r=1$)} stays completely stable ($\max_t\norm{z_t} = \norm{z_0}$) and outperforms \emph{both} Constant EG and Anchored EAG-V across all four nonlinear benchmarks ($1.393\times 10^{-5}$ vs.\ $2.411\times 10^{-5}$ for EAG-V and $3.568\times 10^{-5}$ for Constant EG on 80D $R=0.10$ projection-rotation; $8.248\times 10^{-4}$ vs.\ $1.080\times 10^{-3}$ and $1.107\times 10^{-3}$ on the permanently coupled 4D operator; and $>11{,}500\times$ over Constant EG on 200D $\epsilon=0.05$ smooth minimax). By contrast, Hurwitz-Reflected EG outperforms Anchored EAG-V by $>500\times$ on the strongly regularized 200D smooth minimax games (where Constant EG and Mellin $r=1$ are still $> 10^{10}\times$ faster due to local strong monotonicity), but loses stability both on the non-smooth projection kink ($R=0.10$, $1.281\times 10^2$) and on the weakly damped permanently coupled 4D smooth operator ($5.328$) because its extreme extrapolation steps ($\alpha_{\max} = 4491.5$) amplify nonlinear mode-coupling errors.
 
 \begin{table}[t]
 \centering
-\caption{Explicit globally monotone $1$-Lipschitz nonlinear games at $T = 512$: final $\norm{F(z_T)}^2$. Mellin $r=1$ EG wins across all four regimes, while Hurwitz-Reflected EG excels on smooth games but diverges on the hard non-smooth projection kink.}
+\caption{Explicit globally monotone $1$-Lipschitz nonlinear games at $T = 512$: final $\norm{F(z_T)}^2$. Mellin $r=1$ EG wins across all four nonlinear regimes, while Hurwitz-Reflected EG beats EAG-V on strongly regularized smooth games (where Constant EG is faster still) and diverges on hard kinks and sustained 4D mode coupling.}
 \label{tab:nonlinear_games}
 \footnotesize
 \setlength{\tabcolsep}{4.5pt}
+\resizebox{\textwidth}{!}{%
 \begin{tabular}{@{}l c c c c@{}}
 \toprule
 \textbf{Global Nonlinear Game ($T = 512$)} & \shortstack{Constant EG\\($h=1/\sqrt{2}$)} & \shortstack{Mellin $r=1$\\($T^{-4/3}$)} & \shortstack{Hurwitz-Ref\\EG ($T^{-2}$)} & \shortstack{Anchored\\EAG-V ($T^{-2}$)} \\
@@ -864,9 +934,10 @@ Table~\ref{tab:nonlinear_games} and Figure~\ref{fig:nonlinear}(b) reveal a clean
 80D Proj-Rot ($R=10.0$, linear regime)   & $8.606 \times 10^{-5}$ & $4.938 \times 10^{-5}$ & $\mathbf{1.420 \times 10^{-5}}$ & $2.775 \times 10^{-5}$ \\
 200D Pseudo-Huber Minimax ($\epsilon=0.05$) & $1.195 \times 10^{-17}$ & $\mathbf{1.037 \times 10^{-21}}$ & $6.233 \times 10^{-7}$ & $3.188 \times 10^{-4}$ \\
 200D Log-Cosh Minimax ($\epsilon=0.05$)  & $1.700 \times 10^{-17}$ & $\mathbf{1.318 \times 10^{-21}}$ & $8.627 \times 10^{-7}$ & $4.981 \times 10^{-4}$ \\
-4D Global Mode-Coupled Cocoercive        & $1.771 \times 10^{-169}$ & $\mathbf{3.500 \times 10^{-174}}$ & $3.155 \times 10^{-26}$ & $1.563 \times 10^{-6}$ \\
+4D Permanently Coupled Cocoercive ($\norm{z_0}{=}4.95$) & $1.107 \times 10^{-3}$ & $\mathbf{8.248 \times 10^{-4}}$ & $5.328 \times 10^{0}$ (div.) & $1.080 \times 10^{-3}$ \\
 \bottomrule
-\end{tabular}
+\end{tabular}%
+}
 \end{table}
 
 \begin{figure}[t]
@@ -884,13 +955,13 @@ Why does unanchored Hurwitz-Reflected EAG diverge ($1.281\times 10^2$) on the 80
 We characterize and resolve this trade-off via three complementary mechanisms (Table~\ref{tab:gap1_pareto} and Figure~\ref{fig:nonsmooth_tight}(a)):
 \begin{enumerate}[leftmargin=1.5em,itemsep=0.25em]
   \item \textbf{Root-Damped Hurwitz Reflection ($\RePart(\tilde{r}_k) \leftarrow \max(\abs{\RePart(r_k)}, \frac{1}{2\alpha_{\max}})$):} Clamping the real part away from the imaginary axis guarantees $\alpha_t \le \alpha_{\max}$ identically (machine-checked in Lean~4 as \texttt{damped\_hurwitz\_alpha\_cap}) while retaining strictly positive $(\alpha_t, \beta_t)$. At $T=512$, every cap $\alpha_{\max} \le 20$ keeps $\max_t\norm{z_t} = 1.000$ on $R=0.10$, with $\alpha_{\max} = 20$ attaining $1.999\times 10^{-5}$ (beating both Constant EG $3.568\times 10^{-5}$ and Anchored EAG-V $2.411\times 10^{-5}$) and $7.549\times 10^{-10}$ on 200D Pseudo-Huber, at linear constant $T^2 V_{\HDisk_1} = 111.6$. Above $\alpha_{\max} = 20$, a \emph{sharp stability cliff} appears: at $\alpha_{\max} = 50$, $R=0.10$ jumps six orders of magnitude to $36.75$.
-  \item \textbf{$\alpha_{\max}$-Constrained Positive-Stepsize LP:} Solving the positive-stepsize minimax LP on $\HDisk_1$ with explicit constraint $\alpha_t \le \alpha_{\max}$ traces the exact Pareto frontier: at fixed $\alpha_{\max} = 20$, $T^2 V_{\mathrm{LP}}(T)$ grows linearly with $T$ ($4.88$ at $T=128$, $8.57$ at $T=256$, $\mathbf{16.02}$ at $T=512$, i.e.\ $V_{\mathrm{LP}}(T) \approx 0.031/T$), proving that asymptotic $O(1/T^2)$ on $\HDisk_1$ requires $\alpha_{\max}$ to grow with $T$. At the $T=512$, $\alpha_{\max}=20$ Pareto sweet spot, the discrete rounded LP schedule stays tight on $\HDisk_1$ ($T^2 V_{\mathrm{Disc}} = \mathbf{16.68}$, matching raw Hurwitz-Reflected EAG's $15.79$) while achieving $\mathbf{4.565 \times 10^{-6}}$ on 80D $R=0.10$ ($\mathbf{3.05\times}$ better than Mellin $r=1$ and $5.28\times$ better than EAG-V) and $1.181\times 10^{-18}$ on 200D Pseudo-Huber! (We transparently note that naive integer rounding of LP weights at intermediate caps such as $\alpha_{\max}=10$ can introduce high-frequency $\HDisk_1$ discretization spikes unless polished, whereas the continuous LP curve $T^2 V_{\mathrm{LP}}$ decreases smoothly.)
-  \item \textbf{Budget-Matched Adaptive Safeguarded Hybrid Fallback:} Running raw Hurwitz-Reflected EAG with a local kink detector that tests whether $\norm{F(z_{\mathrm{cand}})} / \max(\norm{F(z_t)}, 10^{-12}) > 3.0$ (with strict $2T+1 = 1025$ oracle-call budget parity; upon triggering, rejecting the long step and executing a safe $h=1/\sqrt{2}$ EG step) triggers \textbf{$0$ fallbacks} on 400D bilinear games (preserving exact $1.364\times 10^{-5}$), \textbf{$1$ fallback} on 200D strictly monotone QP and Pseudo-Huber ($31\times$ \emph{better} than raw Hurwitz-Reflected EAG: $1.909\times 10^{-10}$ and $2.000\times 10^{-8}$), and only \textbf{$3$ fallbacks} on 80D $R=0.10$ to eliminate the $128.1$ blowup down to $\mathbf{3.995\times 10^{-5}}$ ($3.2\times 10^6\times$ stabilization at identical oracle cost).
+  \item \textbf{$\alpha_{\max}$-Constrained Positive-Stepsize LP:} Solving the positive-stepsize minimax LP on $\HDisk_1$ with explicit constraint $\alpha_t \le \alpha_{\max}$ traces the exact Pareto frontier: at fixed $\alpha_{\max} = 20$, $T^2 V_{\mathrm{LP}}(T)$ grows linearly with $T$ ($4.88$ at $T=128$, $8.57$ at $T=256$, $\mathbf{16.02}$ at $T=512$, i.e.\ $V_{\mathrm{LP}}(T) \approx 0.031/T$), proving that asymptotic $O(1/T^2)$ on $\HDisk_1$ requires $\alpha_{\max}$ to grow with $T$. At the $T=512$, $\alpha_{\max}=20$ Pareto sweet spot, the discrete rounded LP schedule stays tight on $\HDisk_1$ ($T^2 V_{\mathrm{Disc}} = \mathbf{16.68}$, matching raw Hurwitz-Reflected EAG's $15.79$) while achieving $\mathbf{4.565 \times 10^{-6}}$ on 80D $R=0.10$ ($\mathbf{3.05\times}$ better than Mellin $r=1$ and $5.28\times$ better than EAG-V) and $1.181\times 10^{-18}$ on 200D Pseudo-Huber. (\emph{Caveat:} naive integer rounding of continuous LP weights onto discrete grids incurs severe high-frequency $\HDisk_1$ spikes at $\alpha_{\max} \in \{5, 10, 50\}$ in Table~\ref{tab:gap1_pareto}; practical deployment across arbitrary caps requires a dedicated rounding/polishing step.)
+  \item \textbf{Budget-Matched Adaptive Safeguarded Hybrid Fallback:} Running raw Hurwitz-Reflected EAG with a local kink detector that tests whether $\norm{F(z_{\mathrm{cand}})} / \max(\norm{F(z_t)}, 10^{-12}) > 3.0$ (with strict $2T+1 = 1025$ oracle-call budget parity; upon triggering, rejecting the long step and executing a safe $h=1/\sqrt{2}$ EG step) triggers \textbf{$0$ fallbacks} on 400D bilinear games (preserving exact $1.364\times 10^{-5}$), \textbf{$1$ fallback} on 200D strictly monotone QP and Pseudo-Huber (improving both by $31\times$ to $1.909\times 10^{-10}$ and $2.000\times 10^{-8}$), and only \textbf{$3$ fallbacks} on 80D $R=0.10$ to eliminate the $128.1$ blowup down to $\mathbf{3.995\times 10^{-5}}$ ($3.2\times 10^6\times$ stabilization at identical oracle cost). (\emph{Caveat:} the simple norm-ratio threshold can trigger conservative fallbacks even on linear strictly monotone QPs, and enforcing strict $2T+1$ budget parity truncates the final steps of the fixed-$T$ Hurwitz schedule on fallback, which can disturb polynomial cancellation on purely skew-symmetric problems if triggered.)
 \end{enumerate}
 
 \begin{table}[t]
 \centering
-\caption{Gap 1 non-smooth stabilization at $T=512$: (top) exact $\alpha_{\max}$ Pareto trade-off on $\HDisk_1$ vs.\ 80D $R=0.10$ non-smooth kink and 200D Pseudo-Huber ($\epsilon=0.05$); (bottom) budget-matched ($2T+1=1025$ calls) Safeguarded Hybrid Fallback across all five benchmarks.}
+\caption{Non-smooth stabilization at $T=512$: (top) exact $\alpha_{\max}$ Pareto trade-off on $\HDisk_1$ vs.\ 80D $R=0.10$ non-smooth kink and 200D Pseudo-Huber ($\epsilon=0.05$); (bottom) budget-matched ($2T+1=1025$ calls) Safeguarded Hybrid Fallback across all five benchmarks.}
 \label{tab:gap1_pareto}
 \scriptsize
 \setlength{\tabcolsep}{3pt}
@@ -928,13 +999,13 @@ Constr.\ Pos.\ LP ($\alpha_{\max}=50$) & $49.61$  & $7.34$ / $734.2^*$ & $5.246\
 \section{Machine-Checked Formal Verification in Lean~4}
 \label{sec:lean}
 
-To eliminate any possibility of algebraic sign errors or hidden boundary assumptions in our core spectral and algorithmic inequalities, we formalized all eight algebraic and spectral lemma families (22 theorems total) in the standalone, zero-dependency Lean~4 (\texttt{v4.37.1}) file \texttt{lean/MellinHedging.lean}. The formalization introduces a minimal linearly ordered commutative ring class \texttt{OrderedCommRing R} built atop core \texttt{Lean.Grind.CommRing} and \texttt{LE}, instantiated concretely for \texttt{Int} as a consistency witness (and holding identically over $\Q$ and $\R$).
+To eliminate any possibility of algebraic sign errors or hidden boundary assumptions in our core spectral and algorithmic inequalities, we formalized all nine algebraic and spectral lemma families (24 audited theorems total) in the standalone, zero-dependency Lean~4 (\texttt{v4.37.1}) file \texttt{lean/\allowbreak MellinHedging.lean}. The formalization introduces a minimal linearly ordered commutative ring class \texttt{OrderedCommRing} built atop core \texttt{CommRing} and \texttt{LE}, instantiated concretely on \texttt{Int} as a consistency witness (rather than linking against Mathlib's $\R/\C$ or Hilbert-space operator norms; its axioms hold identically over $\Q$ and $\R$).
 
-Compiling \texttt{lean MellinHedging.lean} exits with status \texttt{0}, zero warnings, and zero \texttt{sorryAx}. Via \texttt{\#print axioms}, 21 polymorphic ring theorems depend exclusively on Lean's three standard logical axioms \texttt{[propext, Classical.choice, Quot.sound]}, and the concrete integer parameter certificate \texttt{quantile\_r1\_params\_valid} depends on \emph{no axioms at all} (Table~\ref{tab:lean_audit}).
+Compiling \texttt{lean MellinHedging.lean} exits with status \texttt{0}, zero warnings, and zero \texttt{sorryAx}. Via \texttt{\#print axioms}, 23 polymorphic ring theorems depend exclusively on Lean's three standard logical axioms \texttt{[propext, Classical.choice, Quot.sound]}, and the concrete integer parameter certificate \texttt{quantile\_r1\_params\_valid} depends on \emph{no axioms at all} (Table~\ref{tab:lean_audit}).
 
 \begin{table}[t]
 \centering
-\caption{Complete audit inventory of all 22 machine-checked Lean~4 theorems in \texttt{lean/MellinHedging.lean} (\texttt{v4.37.1}; zero \texttt{sorryAx}; standard axioms only, with zero axioms for \texttt{quantile\_r1\_params\_valid}).}
+\caption{Complete audit inventory of all 24 machine-checked Lean~4 theorems in \texttt{lean/MellinHedging.lean} (\texttt{v4.37.1}; zero \texttt{sorryAx}; standard axioms only, with zero axioms for \texttt{quantile\_r1\_params\_valid}).}
 \label{tab:lean_audit}
 \scriptsize
 \setlength{\tabcolsep}{3.6pt}
@@ -952,11 +1023,11 @@ Compiling \texttt{lean MellinHedging.lean} exits with status \texttt{0}, zero wa
 \texttt{km\_rotation\_identity} & Thm.~\ref{thm:km_impossibility} & 2D rotation identity $\abs{1-\alpha+\alpha e^{i\theta}}^2 = 1 - 4\alpha(1-\alpha)u$ \\
 \texttt{km\_factor\_ge} & Thm.~\ref{thm:km_impossibility} & Single-step dominance $1 - 4\alpha(1-\alpha)u \ge 1 - u$ ($\forall \alpha \in \R$) \\
 \texttt{km\_prod\_lower\_bound} & Thm.~\ref{thm:km_impossibility} & Product bound $\prod_{t}(1 - 4\alpha_t(1-\alpha_t)u) \ge (1-u)^T$ \\
-\texttt{km\_impossibility\_bound} & Thm.~\ref{thm:km_impossibility} & Exact residual floor $4u\prod_t(1-4\alpha_t(1-\alpha_t)u) \ge 4u(1-u)^T$ \\
+\texttt{km\_impossibility\_bound} & Thm.~\ref{thm:km_impossibility} & Fixed-$u$ residual floor $4u\prod_t(1-4\alpha_t(1-\alpha_t)u) \ge 4u(1-u)^T$ \\
 \midrule
 \texttt{hurwitz\_reflection\_factor\_identity} & Thm.~\ref{thm:hurwitz} & Factor identity $\abs{\tilde{r}-s}^2 + 4ax = \abs{r-s}^2$ \\
 \texttt{hurwitz\_reflection\_factor\_le} & Thm.~\ref{thm:hurwitz} & Single reflected factor dominance on $\RePart(s) \ge 0$ \\
-\texttt{hurwitz\_reflection\_prod\_le} & Thm.~\ref{thm:hurwitz} & General Hurwitz reflection dominance over arbitrary root lists \\
+\texttt{hurwitz\_reflection\_prod\_le} & Thm.~\ref{thm:hurwitz} & Cleared-denominator polynomial norm dominance over root lists \\
 \midrule
 \texttt{qr\_sub\_one\_identity} & Lem.~\ref{lem:sign} & Exact identity $Q_r(x) + x((2-r)-x) = 1$ \\
 \texttt{qr\_le\_one\_on\_interval} & Lem.~\ref{lem:sign} & Sign Lemma precondition: $Q_r(x) \le 1$ on $0 \le x \le 2-r$ \\
@@ -967,12 +1038,14 @@ Compiling \texttt{lean MellinHedging.lean} exits with status \texttt{0}, zero wa
 \texttt{hurwitz\_quad\_factor\_identity} & Thm.~\ref{thm:hurwitz} & Conjugate quadratic identity $(a^2+b^2)-2as+s^2 = (a-s)^2+b^2$ \\
 \texttt{damped\_hurwitz\_alpha\_cap} & Sec.~\ref{sec:nonsmooth_pareto} & Root-damping cap $\gamma \le a \land 2\gamma\alpha_{\max}=1 \Rightarrow 1 \le 2a\alpha_{\max}$ \\
 \texttt{three\_part\_dual\_weight\_ge} & Prop.~\ref{prop:three_part_lb} & Three-part dual weight lower bound $W \ge \frac{1+q^*\alpha}{q^*}\delta^{-q^*}$ \\
+\texttt{rk3\_rk4\_newton\_p3\_zero} & Sec.~\ref{sec:mellin_master} & Newton power sum $6(e_1^3 - 3e_1e_2 + 3e_3) = 0 \Rightarrow \Phi_{Q_{3,4}}(\frac{3}{2})=0$ \\
+\texttt{eg\_const\_opt\_balance} & Cor.~\ref{cor:conditioned} & Optimal constant-EG balance $c(1+\mu^2)=1 \Rightarrow Q_1(c\mu^2)=Q_1(c)$ \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 \begin{remark}[Strict Transparency on Lean-Verified vs.\ Analytic/Numerical Scope]
-The 22 algebraic and spectral inequalities in Table~\ref{tab:lean_audit} are machine-checked in Lean~4. By contrast, all transcendental and analytic arguments---the Mellin contour integral (Theorem~\ref{thm:mellin_master}), the integral inequality $L_\alpha(y) \ge 0$ in Proposition~\ref{prop:three_part_lb}, the continuous potential bound $F(u) \le 0$ in Theorem~\ref{thm:eg_scaling}(b), and the finite-horizon LP, Arnoldi-minimax, PEP, and benchmark validations---are proved analytically in Sections~\ref{sec:mellin}--\ref{sec:benchmarks} and independently verified to high numerical precision by our automated suite \texttt{src/verify\_all.py}.
+The 24 algebraic and spectral core inequalities in Table~\ref{tab:lean_audit} are machine-checked in Lean~4 over our standalone \texttt{OrderedCommRing} class (instantiated on \texttt{Int}). By contrast, the link to $\R/\C$ and Hilbert-space operator norms (including Crouzeix--Palencia \eqref{eq:crouzeix_palencia}, root-pairing positivity in Theorem~\ref{thm:hurwitz}, evaluation at $u^* = 1/(T+1)$ and \citet{gu2020tight} in Theorem~\ref{thm:km_impossibility}), as well as all transcendental and analytic arguments---the Mellin contour integral (Theorem~\ref{thm:mellin_master}), the integral inequality $L_\alpha(y) \ge 0$ (Proposition~\ref{prop:three_part_lb}), the continuous potentials $F(u) \le 0$ and $F_{\mathrm{arc}}(\phi) < 0$ (Theorem~\ref{thm:eg_scaling}(b)), and all finite-horizon LP, Arnoldi-minimax, PEP, and benchmark validations---are proved analytically in Sections~\ref{sec:mellin}--\ref{sec:benchmarks} and independently verified by \texttt{src/verify\_all.py}.
 \end{remark}
 
 % =========================================================================
@@ -983,7 +1056,7 @@ The 22 algebraic and spectral inequalities in Table~\ref{tab:lean_audit} are mac
 
 Our results sharpen four concrete theoretical and algorithmic open problems:
 \begin{enumerate}[leftmargin=1.5em,itemsep=0.3em]
-  \item \textbf{Nonlinear Silver Extragradient vs.\ Nonlinear $\Omega(1/T)$ Lower Bound:} Section~\ref{sec:pep} proves that unclipped $h^{-3/2}$ Mellin schedules incur growing 4D pairwise-PEP mode coupling (up to $10.28\times$ at $T=96$), whereas clipping at $h_{\max} \le 2.0$ suppresses mode coupling but reverts asymptotically to $O(1/T)$, and direct Dual PEP SDP optimization at $T \le 8$ yields only $\approx 3.4\text{--}4.1\%$ constant-factor gains. Determining whether \emph{any} memoryless varying-stepsize Extragradient schedule can beat $O(1/T)$ over all nonlinear monotone $1$-Lipschitz operators---or whether a globally interpolable 4D nonlinear operator proves an $\Omega(1/T)$ lower bound---remains open.
+  \item \textbf{Nonlinear Silver Extragradient vs.\ Nonlinear $\Omega(1/T)$ Lower Bound:} Section~\ref{sec:pep} proves that unclipped $h^{-3/2}$ Mellin schedules incur growing 4D pairwise-PEP mode coupling (up to $10.28\times$ at $T=96$), whereas clipping at $h_{\max} \le 2.0$ suppresses mode coupling but reverts asymptotically to $O(1/T)$, and certified Dual PEP SDP optimization at $T = 4$ yields only a $4.1\%$ constant-factor gain. Determining whether \emph{any} memoryless varying-stepsize Extragradient schedule can beat $O(1/T)$ over all nonlinear monotone $1$-Lipschitz operators---or whether a globally interpolable nonlinear operator proves an $\Omega(1/T)$ lower bound---remains open.
   \item \textbf{Exact Closed Form for $C^*(r)$:} Proposition~\ref{prop:three_part_lb} narrows the analytic-to-LP gap for equal-stepsize EG ($r=1$) from $3.27\times$ down to $1.41\times$ ($\Clb^{(3)}(1) = 1.0103$ vs.\ $C^*(1) = 1.4206$, $1.40\times$ in the $\alpha \to 4^-$ limit). Closing this final $1.40\times$ gap by characterizing the exact equilibrium extremal measure $\nu^*(u)$ in weighted logarithmic potential theory remains open.
   \item \textbf{Closed-Form Optimal Hurwitz Extremal Polynomial on $\HDisk_1$:} Section~\ref{sec:hurwitz_tight} closes the Hurwitz $O(T^{-2})$ gap down to $1.15\times$ at $T=16$ via direct Arnoldi-minimax LP ($1.596$ vs.\ $1.385$) and to $3.22\times$ at $T=512$ via tuned EAG-C($0.94$) ($4.465$). Constructing an explicit conformal/Faber-type Hurwitz polynomial attaining $\approx 1.385\,T^{-2}$ analytically for all $T$ without solving an LP remains open.
   \item \textbf{Constrained Variational Inequalities and Stochastic Hedging:} Extending anytime Mellin, constrained positive LP, and safeguarded Hurwitz-reflected Extragradient schedules to projected/proximal constraints and variance-reduced stochastic minimax optimization.
@@ -1034,7 +1107,7 @@ $T$ & $V_{\HDisk_1}(T)$ & $T^{4/3} V_{\HDisk_1}$ & $n_L$ & $\max h_t$ & $V_{\HDi
 
 \begin{table}[h!]
 \centering
-\caption{Conditioned bilinear game iteration complexity (iterations per $\log(1/\epsilon)$ contraction) for equal-stepsize Extragradient ($r=1$) across condition numbers $\kappa = L/\mu$, confirming Corollary~\ref{cor:conditioned}.}
+\caption{Conditioned bilinear game iteration complexity (iterations per $\log(1/\epsilon)$ \emph{squared-norm} contraction) for equal-stepsize Extragradient ($r=1$) across condition numbers $\kappa = L/\mu$, confirming Corollary~\ref{cor:conditioned} with exact analytical constant-EG optimum $h_{\mathrm{opt}}^2 = (1+\kappa^{-2})^{-1}$ (giving $(1+o(1))\kappa^2$).}
 \label{tab:conditioned_bilinear}
 \footnotesize
 \setlength{\tabcolsep}{7pt}
@@ -1042,21 +1115,21 @@ $T$ & $V_{\HDisk_1}(T)$ & $T^{4/3} V_{\HDisk_1}$ & $n_L$ & $\max h_t$ & $V_{\HDi
 \toprule
 $\kappa$ & Const.\ EG Iters & Mellin EG Iters & Const.\ $/ \kappa^2$ & Mellin $/ \kappa^{3/2}$ & Speedup \\
 \midrule
-10   & $1.037 \times 10^{2}$ & $7.199 \times 10^{1}$ & $1.0368$ & $2.2764$ & $1.44\times$ \\
-20   & $4.036 \times 10^{2}$ & $2.049 \times 10^{2}$ & $1.0090$ & $2.2909$ & $1.97\times$ \\
-50   & $2.520 \times 10^{3}$ & $8.110 \times 10^{2}$ & $1.0080$ & $2.2938$ & $3.11\times$ \\
-100  & $1.008 \times 10^{4}$ & $2.294 \times 10^{3}$ & $1.0078$ & $2.2937$ & $4.39\times$ \\
-200  & $4.031 \times 10^{4}$ & $6.488 \times 10^{3}$ & $1.0078$ & $2.2938$ & $6.21\times$ \\
-500  & $2.519 \times 10^{5}$ & $2.564 \times 10^{4}$ & $1.0078$ & $2.2936$ & $9.82\times$ \\
-1000 & $1.008 \times 10^{6}$ & $7.253 \times 10^{4}$ & $1.0078$ & $2.2937$ & $13.89\times$ \\
-2000 & $4.031 \times 10^{6}$ & $2.052 \times 10^{5}$ & $1.0078$ & $2.2937$ & $\mathbf{19.65\times}$ \\
+10   & $1.015 \times 10^{2}$ & $7.199 \times 10^{1}$ & $1.0151$ & $2.2764$ & $1.41\times$ \\
+20   & $4.015 \times 10^{2}$ & $2.049 \times 10^{2}$ & $1.0038$ & $2.2909$ & $1.96\times$ \\
+50   & $2.502 \times 10^{3}$ & $8.110 \times 10^{2}$ & $1.0006$ & $2.2938$ & $3.08\times$ \\
+100  & $1.000 \times 10^{4}$ & $2.294 \times 10^{3}$ & $1.0002$ & $2.2937$ & $4.36\times$ \\
+200  & $4.000 \times 10^{4}$ & $6.488 \times 10^{3}$ & $1.0000$ & $2.2938$ & $6.17\times$ \\
+500  & $2.500 \times 10^{5}$ & $2.564 \times 10^{4}$ & $1.0000$ & $2.2936$ & $9.75\times$ \\
+1000 & $1.000 \times 10^{6}$ & $7.253 \times 10^{4}$ & $1.0000$ & $2.2937$ & $13.79\times$ \\
+2000 & $4.000 \times 10^{6}$ & $2.052 \times 10^{5}$ & $1.0000$ & $2.2937$ & $\mathbf{19.50\times}$ \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 \begin{table}[h!]
 \centering
-\caption{Nonlinear pairwise PEP analysis: exact dual PEP SDP bounds ($T \le 4$) and primal 2D/4D Burer--Monteiro worst-case search ($T = 16, 32, 64$) illustrating the $2.5\times$ 4D mode-coupling gap on Mellin quantile schedules.}
+\caption{Nonlinear pairwise PEP analysis: exact PSD-certified dual PEP SDP bounds ($T \le 4$) and unified primal 2D/4D Burer--Monteiro worst-case search ($T = 16, 32, 64$) reconciled with Tables~\ref{tab:gap2_scaling} and \ref{tab:discrete_uniformity} (showing the tightest strictly feasible 4D witness per schedule).}
 \label{tab:pep_results}
 \footnotesize
 \setlength{\tabcolsep}{6pt}
@@ -1073,18 +1146,19 @@ Dual PEP $T=4$ (Hurwitz-Ref EAG) & $0.317467$ & --- & $1.120835$ (exact dual) & 
 Primal $T=16$, Const.\ $h=0.707$ & $0.04771$ & $0.04479$ & $0.05714$ & $1.20\times$ \\
 Primal $T=16$, 1-long ($h_L = 1.5$) & $0.05095$ & $0.04766$ & $0.08289$ & $1.63\times$ \\
 Primal $T=32$, Const.\ $h=0.90$ & $0.01443$ & $0.00920$ & $0.01918$ & $1.33\times$ \\
-Primal $T=32$, Mellin Quantile & $0.01982$ & $0.01459$ & $0.04990$ & $\mathbf{2.52\times}$ \\
-Primal $T=64$, Mellin Quantile & $0.00638$ & $0.00397$ & $0.01604$ & $\mathbf{2.51\times}$ \\
+Primal $T=32$, Mellin Quantile & $0.01907$ & $0.01459$ & $0.10336$ & $\mathbf{5.42\times}$ \\
+Primal $T=64$, Mellin Quantile & $0.006325$ & $0.00397$ & $0.02170$ & $\mathbf{3.43\times}$ \\
 \bottomrule
 \end{tabular}
 \end{table}
 
+\clearpage
 \section{Reproducibility and Lean~4 Proof Excerpt}
 \label{app:repro}
 
-All theoretical calculations, LP solves, PEP SDPs, empirical benchmarks, publication figures, and Lean~4 compilation checks are reproduced end-to-end by running:
+All code, Lean~4 proofs, figures, and verification scripts are publicly archived at \url{https://github.com/VeloGH/mellin-stepsize-hedging}. Every theoretical calculation, LP solve, PEP SDP, empirical benchmark, publication figure, and Lean~4 compilation check is reproduced end-to-end by running:
 \begin{lstlisting}[style=leanstyle]
-python src/verify_all.py        # 201 checks + Lean 4 compile & axiom audit
+python src/verify_all.py        # 207 checks + Lean 4 compile & axiom audit
 lean lean/MellinHedging.lean    # Standalone Lean 4 (v4.37.1) verification
 \end{lstlisting}
 
@@ -1107,6 +1181,6 @@ theorem hurwitz_reflection_prod_le {x y : R} (hx : (0 : R) <= x)
     {rs_orig rs_refl : List (R x R)} (href : HurwitzReflected rs_orig rs_refl) :
     polyNormSq x y rs_refl <= polyNormSq x y rs_orig
 \end{lstlisting}
-Running \texttt{\#print axioms} on all 22 theorems outputs exclusively \texttt{[propext, Classical.choice, Quot.sound]} for the 21 polymorphic ring theorems and zero axioms for \texttt{quantile\_r1\_params\_valid}, with zero occurrences of \texttt{sorryAx}.
+Running \texttt{\#print axioms} on all 24 theorems outputs exclusively \texttt{[propext, Classical.choice, Quot.sound]} for the 23 polymorphic ring theorems and zero axioms for \texttt{quantile\_r1\_params\_valid}, with zero occurrences of \texttt{sorryAx}.
 
 \end{document}

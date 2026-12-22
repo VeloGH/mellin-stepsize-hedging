@@ -84,8 +84,10 @@ def main():
     check(0.43 < lb_r1 < lp_c1 < 1.43,
           f"Tight r=1 constants: LB={lb_r1:.5f} <= LP_opt={lp_c1:.5f} (ratio {lp_c1/lb_r1:.2f}x)")
 
-    check(mellin["discrete_schedules"]["max_analytic_F_u"] < 0.0,
-          f"Smooth quantile Lyapunov potential F(u) < 0 on (0,1] (max={mellin['discrete_schedules']['max_analytic_F_u']:.3e})")
+    check(mellin["discrete_schedules"]["sup_F_over_u"] < -0.05,
+          f"Normalized Lyapunov potential sup F(u)/u = {mellin['discrete_schedules']['sup_F_over_u']:.5f} < -0.05")
+    check(mellin["discrete_schedules"]["max_F_arc_r05"] < -0.10,
+          f"r=0.5 circular-arc stability max F_arc(phi) = {mellin['discrete_schedules']['max_F_arc_r05']:.5f} < -0.10")
     for row in mellin["discrete_schedules"]["quantile_r1"]:
         check(row["T_43_val"] <= 2.25,
               f"Discrete quantile r=1 at T={row['T']:5d}: T^(4/3)*V_H1 = {row['T_43_val']:.4f} <= 2.25")
@@ -93,11 +95,13 @@ def main():
         check(row["T_p_val"] <= 17.0,
               f"Discrete quantile r=0.5 at T={row['T']:5d}: T^1.5399*V_H1 = {row['T_p_val']:.4f} <= 17.0")
 
-    # 3. Conditioned Bilinear Games kappa^{3/2} vs kappa^2
+    # 3. Conditioned Bilinear Games kappa^{3/2} vs exact (1+o(1)) kappa^2
     print("\n3. Conditioned Bilinear Complexity:")
     cb_last = mellin["conditioned_bilinear"][-1]
-    check(abs(cb_last["vary_over_k15"] - 2.2937) < 0.01 and cb_last["speedup"] > 19.0,
-          f"kappa={cb_last['kappa']}: it/kappa^1.5={cb_last['vary_over_k15']:.4f}, speedup={cb_last['speedup']:.2f}x")
+    check(abs(cb_last["const_over_k2"] - 1.0) < 1e-4,
+          f"kappa={cb_last['kappa']}: exact const it/kappa^2 = {cb_last['const_over_k2']:.6f} -> 1.000000")
+    check(abs(cb_last["vary_over_k15"] - 2.2937) < 0.01 and cb_last["speedup"] > 19.4,
+          f"kappa={cb_last['kappa']}: it/kappa^1.5={cb_last['vary_over_k15']:.4f}, exact speedup={cb_last['speedup']:.2f}x")
 
     # 4. Hurwitz Spectral Reflection Theorem (Unanchored Positive T^-2 Extragradient)
     print("\n4. Hurwitz Spectral Reflection Unanchored O(1/T^2) Extragradient:")
@@ -154,6 +158,10 @@ def main():
               if abs(r["R_ball"] - 0.10) < 1e-6 and r["T"] == 512][0]
     check(pr_512["mellin_EG"] < pr_512["const_EG"] and pr_512["mellin_EG"] < pr_512["anchored_EAG_V"],
           f"80D Global Nonlinear Proj-Rot (R=0.10, T=512): Mellin={pr_512['mellin_EG']:.3e} < EAG-V={pr_512['anchored_EAG_V']:.3e} < Const={pr_512['const_EG']:.3e}")
+    c4d = nl["explicit_global_nonlinear"]["explicit_4d_mode_coupling"]
+    c4d_512 = [r for r in c4d["runs"] if r["T"] == 512][0]
+    check(c4d["max_N_lip"] <= 1.0 + 1e-9 and c4d["min_F_mono"] >= 0.0 and c4d_512["mellin_EG"] < c4d_512["const_EG"],
+          f"4D Sustained Mode-Coupled (T=512): Lip(N)={c4d['max_N_lip']:.6f}, Mellin={c4d_512['mellin_EG']:.3e} < EAG-V={c4d_512['anchored_EAG_V']:.3e} < Const={c4d_512['const_EG']:.3e}")
 
     # 8. Gap 1–4 Extended Audits (Non-Smooth Stabilization, 4D Scaling, Tight Bounds, Anytime)
     print("\n8. Gap 1-4 Extended Audits:")
@@ -183,8 +191,8 @@ def main():
 
     # Gap 3: 3-Part Analytic Dual Lower Bound & Tight Hurwitz Polynomials
     for row in gap3["analytic_lower_bound_tightening"]["three_part_by_r"]:
-        check(row["min_L_alpha_safe"] > 0.0 and row["C_lb_3part"] > row["C_lb_2part"],
-              f"Gap 3 3-part dual r={row['r']:.2f}: min_L={row['min_L_alpha_safe']:+.2e}>0, C_lb {row['C_lb_2part']:.4f}->{row['C_lb_3part']:.4f}")
+        check(row["inf_L_over_y"] > 0.015 and row["C_lb_3part"] > row["C_lb_2part"],
+              f"Gap 3 3-part dual r={row['r']:.2f}: inf(L/y)={row['inf_L_over_y']:+.4f}>0, C_lb {row['C_lb_2part']:.4f}->{row['C_lb_3part']:.4f}")
     r1_3p = [r for r in gap3["analytic_lower_bound_tightening"]["three_part_by_r"] if abs(r["r"] - 1.0) < 1e-9][0]
     check(r1_3p["C_lb_3part"] > 1.005 and lp_c1 / r1_3p["C_lb_3part"] < 1.42,
           f"Gap 3 r=1 gap narrowed: 3-part C_lb={r1_3p['C_lb_3part']:.5f} vs LP={lp_c1:.5f} ({lp_c1/r1_3p['C_lb_3part']:.2f}x)")
@@ -204,19 +212,22 @@ def main():
           f"Gap 4 Anytime Mellin (B0=32, bitrev): max_prefix={any_dbl['max_prefix_amp']:.4f}, max t^(4/3)*V={any_dbl['max_t43_all']:.3f}")
     check(gap4["benchmarks"]["bilinear_400d"]["slopes"]["anytime_doubling"] >= 1.30,
           f"Gap 4 400D Bilinear anytime slope={gap4['benchmarks']['bilinear_400d']['slopes']['anytime_doubling']:.3f}")
+    bil_4096 = [r for r in gap4["benchmarks"]["bilinear_400d"]["rows"] if r["t"] == 4096][0]
+    check(bil_4096["fixed_bitrev_max_norm"] <= 1.001 and bil_4096["anytime_doubling_max_norm"] <= 1.001,
+          f"Gap 4 Bit-reversal parity T=4096: Fixed(bitrev)={bil_4096['fixed_bitrev_max_norm']:.4f}, Anytime={bil_4096['anytime_doubling_max_norm']:.4f}")
     any_pr10_512 = [r for r in gap4["benchmarks"]["proj_rot_80d"]["R_0.10"] if r["t"] == 512][0]
     check(any_pr10_512["anytime_doubling"] < any_pr10_512["const_EG"] and any_pr10_512["anytime_doubling"] < 2.411e-5,
           f"Gap 4 80D PR(0.10) T=512: Anytime={any_pr10_512['anytime_doubling']:.3e} < EAG-V=2.411e-5 < Const={any_pr10_512['const_EG']:.3e}")
 
-    # 9. Lean 4 Formal Proof Compilation & Zero-Sorry Axiom Audit (22 Theorems)
-    print("\n9. Lean 4 Formal Proof Compilation & Axiom Audit (22 Theorems):")
+    # 9. Lean 4 Formal Proof Compilation & Zero-Sorry Axiom Audit (24 Theorems)
+    print("\n9. Lean 4 Formal Proof Compilation & Axiom Audit (24 Theorems):")
     proc = subprocess.run(["lean", "MellinHedging.lean"], cwd=LEAN_DIR, capture_output=True, text=True)
     check(proc.returncode == 0, f"Lean 4 exit code = {proc.returncode}")
     check("sorryAx" not in proc.stdout and "sorryAx" not in proc.stderr, "Zero `sorryAx` in axiom audit")
     std_axiom_lines = [ln.strip() for ln in proc.stdout.splitlines() if "depends on axioms:" in ln]
     zero_axiom_lines = [ln.strip() for ln in proc.stdout.splitlines() if "does not depend on any axioms" in ln]
     total_audited = len(std_axiom_lines) + len(zero_axiom_lines)
-    check(total_audited == 22, f"All 22 formal theorems axiom-audited ({len(std_axiom_lines)} standard + {len(zero_axiom_lines)} zero-axiom)")
+    check(total_audited == 24, f"All 24 formal theorems axiom-audited ({len(std_axiom_lines)} standard + {len(zero_axiom_lines)} zero-axiom)")
     for ln in std_axiom_lines:
         check(ln.endswith("[propext, Classical.choice, Quot.sound]"), f"Clean axioms: {ln}")
     for ln in zero_axiom_lines:

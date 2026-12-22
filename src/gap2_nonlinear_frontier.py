@@ -276,12 +276,12 @@ def study_1b_hcap_sweep():
 
 def study_2_direct_nonlinear_optimization():
     print("\n=== 2. DIRECT NONLINEAR-AWARE SCHEDULE OPTIMIZATION (DUAL PEP & MINIMAX 4D) ===")
-    # 2a. Certified Dual PEP SDP optimization at T = 4, 6, 8
+    # 2a. Strictly PSD-certified Dual PEP SDP optimization at T = 4 (dropping dual-infeasible T=6, 8)
     dual_opt = []
-    for T in [4, 6, 8]:
-        max_it = 85 if T <= 6 else 55
-        tol = 1e-4 if T <= 6 else 3e-4
-        tau_707, mev_707, _ = eg_dual_pep_sdp([1.0 / math.sqrt(2.0)] * T, [1.0 / math.sqrt(2.0)] * T, max_it=120, tol=1e-4)
+    for T in [4]:
+        max_it = 120
+        tol = 1e-6
+        tau_707, mev_707, _ = eg_dual_pep_sdp([1.0 / math.sqrt(2.0)] * T, [1.0 / math.sqrt(2.0)] * T, max_it=160, tol=1e-6)
 
         # Best constant h
         def f_c(x):

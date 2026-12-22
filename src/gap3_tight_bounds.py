@@ -102,6 +102,13 @@ def study_1_three_part_dual_lower_bound():
             method="bounded",
         )
         min_L_safe = float(res_L.fun)
+        # Scale-normalized infimum inf_{y in (0, 2-r)} L_alpha(y) / y > 0 (well-defined as y -> 0+!)
+        res_Ly = minimize_scalar(
+            lambda y: (alpha_safe * math.log(1.0 - (2.0 - r) * y + y * y) - (y ** q_star) * H_r_integral(y, r, q_star)) / y,
+            bounds=(1e-6, 2.0 - r - 1e-6),
+            method="bounded",
+        )
+        inf_L_over_y = float(min(res_Ly.fun, (2.0 - r) * (1.0 / (1.0 - q_star) - alpha_safe)))
 
         # Optimize beta >= 1/q* to minimize K_beta = -inf_{c > 0} (c^{q*} H_r(c) + beta * log Q_r(c))
         def compute_K_beta(beta):
@@ -116,7 +123,7 @@ def study_1_three_part_dual_lower_bound():
             )
             return float(-min(rm.fun, g_grid[-1]))
 
-        res_b = minimize_scalar(compute_K_beta, bounds=(p_star, max(4.0, 2.5 * p_star)), method="bounded")
+        res_b = minimize_scalar(compute_K_beta, bounds=(p_star, max(20.0, 5.0 * p_star)), method="bounded")
         beta_opt = float(res_b.x)
         K_opt = float(res_b.fun)
 
@@ -141,6 +148,7 @@ def study_1_three_part_dual_lower_bound():
             "alpha_safe": alpha_safe,
             "y_tight_for_L": y_tight,
             "min_L_alpha_safe": min_L_safe,
+            "inf_L_over_y": inf_L_over_y,
             "beta_opt": beta_opt,
             "K_beta_opt": K_opt,
             "A_factor": A,

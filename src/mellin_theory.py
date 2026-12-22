@@ -572,19 +572,21 @@ def verify_discrete_schedules():
     h0_q, hmin_q, frac_q = 0.80, 2.4, 0.032
     c0_q, cmin_q = h0_q ** 2, hmin_q ** 2
     lam_max_q = c0_q / (c0_q + 3.0 * cmin_q)
-    # Check F(u) <= 0 on [0, 1]:
+    # Check F(u) <= 0 on (0, 1] AND scale-normalized sup_{u in (0, 1]} F(u)/u < 0:
     u_chk = np.concatenate([np.geomspace(1e-6, 0.05, 100), np.linspace(0.05, 1.0, 200)])
     F_vals = []
+    F_over_u_vals = []
     for u_val in u_chk:
         t1 = (1.0 - frac_q) * math.log(1.0 - c0_q * u_val + (c0_q * u_val) ** 2)
-        # int_{cmin*u}^inf log(1-x+x^2) x^{-7/4} dx = -int_0^{cmin*u} log(1-x+x^2) x^{-7/4} dx
         val_int, _ = quad(lambda t: math.log(1.0 - math.exp(t) + math.exp(2 * t)) * math.exp(-0.75 * t),
                           -60.0, math.log(cmin_q * u_val), epsabs=1e-11, epsrel=1e-11, limit=200)
         t2 = frac_q * 0.75 * ((cmin_q * u_val) ** 0.75) * (-val_int)
         F_vals.append(t1 + t2)
+        F_over_u_vals.append((t1 + t2) / u_val)
     max_F = float(max(F_vals))
+    sup_F_over_u = float(max(F_over_u_vals))
     print(f"\n  --- Smooth Quantile Discrete Schedule (h0={h0_q}, h_min={hmin_q}, frac={frac_q:.4f} < lam_max={lam_max_q:.4f}) ---")
-    print(f"  Verified analytic F(u) <= 0 for ALL u in (0, 1]: max F(u) = {max_F:.4e}")
+    print(f"  Verified analytic F(u) <= 0 for ALL u in (0, 1]: sup F(u)/u = {sup_F_over_u:.6f} < 0")
     quant_series = []
     for T in [32, 64, 128, 256, 512, 1024, 2048, 4096, 8192, 16384, 32768]:
         hs = build_discrete_quantile_r1(T, h0=h0_q, h_min_long=hmin_q, frac_long=frac_q)
@@ -611,7 +613,25 @@ def verify_discrete_schedules():
         quant_r05.append({"T": T, "val_H1": val, "T_p_val": cp, "max_a": max(a_s)})
         print(f"    T={T:5d}: V_H1={val:.5e} | T^{p05:.4f}*V={cp:.4f} | max_a={max(a_s):7.2f}")
 
-    return {"poisson_ripple": ripple_table, "max_analytic_F_u": max_F, "tower_r1": tower_series,
+    # Also verify circular-arc stability F_arc(phi) < 0 on [0, pi/2] for r = 0.5 (Theorem 2(b) r < 1 condition):
+    th_05 = 2.0 * math.asin(math.sqrt(r05) / 2.0)
+    q_05 = math.pi / (2.0 * (math.pi - th_05))
+    cmin_05 = r05 * (2.0 ** 2)
+    F_arc_r05 = []
+    for phi in np.linspace(0.0, math.pi / 2.0, 51):
+        s_arc = complex(math.cos(phi), math.sin(phi))
+        tb = (1.0 - 0.028) * 2.0 * math.log(abs(1.0 - r05 * 0.65 * s_arc + r05 * (0.65 ** 2) * (s_arc ** 2)))
+        vt, _ = quad(
+            lambda u: 2.0 * math.log(abs(1.0 - math.sqrt(r05 * cmin_05 * (u ** (-1.0 / q_05))) * s_arc
+                                         + (cmin_05 * (u ** (-1.0 / q_05))) * (s_arc ** 2))),
+            0.0, 1.0, epsabs=1e-10, epsrel=1e-10, limit=200
+        )
+        F_arc_r05.append(tb + 0.028 * vt)
+    max_F_arc_r05 = float(max(F_arc_r05))
+    print(f"  Verified circular-arc stability for r=0.5: max F_arc(phi) = {max_F_arc_r05:.6f} < 0")
+
+    return {"poisson_ripple": ripple_table, "max_analytic_F_u": max_F, "sup_F_over_u": sup_F_over_u,
+            "max_F_arc_r05": max_F_arc_r05, "tower_r1": tower_series,
             "quantile_r1": quant_series, "quantile_r05": quant_r05}
 
 
@@ -636,7 +656,11 @@ def verify_conditioned_bilinear():
                       A_eq=np.hstack([[[0.0]], np.ones((1, Mc))]), b_eq=[1.0],
                       bounds=[(None, None)] + [(0, 1)] * Mc, method="highs")
         rho_vary = float(res.fun)
-        rho_const = float(np.min(np.max(K, axis=0)))
+        # Exact analytical optimal constant equal-stepsize EG on u in [mu^2, 1]:
+        # Q_1(c * mu^2) = Q_1(c)  <=>  c_opt = 1 / (1 + mu^2),  Q_1(c_opt) = 1 - mu^2 / (1 + mu^2)^2
+        c_opt_const = 1.0 / (1.0 + mu2)
+        q_opt_const = 1.0 - c_opt_const + c_opt_const * c_opt_const
+        rho_const = math.log(q_opt_const)
         it_vary = -1.0 / rho_vary
         it_const = -1.0 / rho_const
         cond_results.append({

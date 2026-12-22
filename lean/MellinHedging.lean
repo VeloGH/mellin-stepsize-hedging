@@ -2,13 +2,14 @@
 # Formal Machine-Checked Proofs for Mellin-Transform Stepsize Hedging
 
 Self-contained Lean 4 formalization (zero external dependencies, zero `sorry`, zero custom axioms)
-of the five core algebraic and spectral theorems:
+of all nine core algebraic and spectral theorem families (24 audited theorems total:
+23 polymorphic `OrderedCommRing` theorems + 1 zero-axiom `Int` parameter certificate):
 
   * Theorem A (`eg_rhp_dominance`, `eg_general_rhp_identity`):
       Right Half-Plane Dominance for Equal-Stepsize Extragradient ($r = 1$)
       and Generalized Dominance for all $r \ge 1$.
   * Theorem B (`km_rotation_identity`, `km_factor_ge`, `km_prod_lower_bound`,
-               `km_impossibility_bound`, `km_half_unique_minimizer`):
+               `km_impossibility_bound`):
       Exact Impossibility of Stepsize Hedging for Krasnosel'skii-Mann / Cocoercive Iterations.
   * Theorem C (`eg_ratio_imag_identity`, `eg_heun_phase_transition`, `eg_rhp_dominance_ge_one`):
       General Ratio $r = \beta/\alpha$ Spectral Identity & Phase Transition at $r = 2$ (Heun's RK2).
@@ -18,6 +19,17 @@ of the five core algebraic and spectral theorems:
                `hurwitz_reflection_prod_le`):
       Hurwitz Spectral Reflection Theorem: reflecting left-half-plane roots across the imaginary axis
       pointwise dominates the original polynomial on the entire right half-plane $\mathrm{Re}(s) \ge 0$.
+  * Theorem F (`qr_sub_one_identity`, `qr_le_one_on_interval`, `qr_ge_one_above`):
+      Sign Lemma algebraic preconditions for $Q_r(x) = 1 - (2-r)x + x^2$.
+  * Theorem G (`quantile_stability_r1_iff`, `quantile_stability_general_iff`,
+               `quantile_r1_params_valid`):
+      Discrete quantile small-$u$ stability equivalences & concrete `Int` certificate.
+  * Theorem H (`hurwitz_quad_factor_identity`, `damped_hurwitz_alpha_cap`,
+               `three_part_dual_weight_ge`):
+      Root-damped Hurwitz step capping & three-part dual weight bound.
+  * Theorem I (`rk3_rk4_newton_p3_zero`, `eg_const_opt_balance`):
+      Exact Newton power-sum cancellation $\sum w_k^{-3} = 0$ for RK3/RK4 ($\Phi_{Q_p}(3/2) = 0$)
+      and optimal constant-EG balance $Q_1(c\mu^2) = Q_1(c)$ at $c(1+\mu^2) = 1$ (Corollary 2).
 -/
 
 namespace MellinHedging
@@ -405,6 +417,24 @@ theorem three_part_dual_weight_ge {alpha pstar dpow beta : R} (hbeta : pstar ≤
     (alpha + pstar) * dpow ≤ (alpha + pstar) * dpow + (beta - pstar) :=
   le_add_of_nonneg_right (sub_nonneg_of_le hbeta)
 
+-- ============================================================================
+-- THEOREM I: RK3/RK4 Exact Newton Power-Sum Zero & Corollary 2 Balance Identity
+-- ============================================================================
+
+/-- Exact division-free Newton power-sum identity for classical RK3 and RK4 stability polynomials
+    `P_p(s) = 1 - s + s^2/2 - s^3/6 + ...` (`e1 = 1`, `2 e2 = 1`, `6 e3 = 1`):
+      `6 * (e1^3 - 3 e1 e2 + 3 e3) = 0`, proving `∑ w_k^{-3} = 0` and hence `Φ_{Q_p}(3/2) = 0`. -/
+theorem rk3_rk4_newton_p3_zero (e1 e2 e3 : R) (h1 : e1 = 1) (h2 : 2 * e2 = 1) (h3 : 6 * e3 = 1) :
+    6 * (e1 ^ 3 - 3 * e1 * e2 + 3 * e3) = 0 := by
+  grind
+
+/-- Exact optimal constant-EG balance identity for conditioned skew-symmetric games (Corollary 2):
+    whenever `c * (1 + mu2) = 1` (i.e. `h_opt^2 = 1 / (1 + κ^{-2})`), the low-frequency and
+    high-frequency amplification factors balance identically: `Q_1(c * mu2) = Q_1(c)`. -/
+theorem eg_const_opt_balance (c mu2 : R) (hbal : c * (1 + mu2) = 1) :
+    1 - c * mu2 + c ^ 2 * mu2 ^ 2 = 1 - c + c ^ 2 := by
+  grind
+
 end OrderLemmas
 
 -- Concrete consistency witness: `Int` satisfies `OrderedCommRing`!
@@ -447,4 +477,6 @@ end MellinHedging
 #print axioms MellinHedging.hurwitz_quad_factor_identity
 #print axioms MellinHedging.damped_hurwitz_alpha_cap
 #print axioms MellinHedging.three_part_dual_weight_ge
+#print axioms MellinHedging.rk3_rk4_newton_p3_zero
+#print axioms MellinHedging.eg_const_opt_balance
 #print axioms MellinHedging.quantile_r1_params_valid

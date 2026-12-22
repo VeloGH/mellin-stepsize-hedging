@@ -186,11 +186,15 @@ def benchmark_anytime_problems():
     for t in cps_bil:
         hs_fix = balanced_interleave_equal(build_discrete_quantile_r1(t))
         r_fix = run_traj(F_bil, z0_bil, hs_fix, [t])[t]
+        hs_fix_br = [p[0] for p in lebedev_bitrev_order([(h, h) for h in build_discrete_quantile_r1(t)])]
+        r_fix_br = run_traj(F_bil, z0_bil, hs_fix_br, [t])[t]
         row = {
             "t": t,
             "const_EG": res_const_bil[t]["grad_sq"],
             "fixed_mellin_r1": r_fix["grad_sq"],
             "fixed_max_norm": r_fix["max_norm"],
+            "fixed_bitrev_mellin_r1": r_fix_br["grad_sq"],
+            "fixed_bitrev_max_norm": r_fix_br["max_norm"],
             "anytime_doubling": res_any2_bil[t]["grad_sq"],
             "anytime_doubling_max_norm": res_any2_bil[t]["max_norm"],
             "anytime_geom15": res_any15_bil[t]["grad_sq"],
